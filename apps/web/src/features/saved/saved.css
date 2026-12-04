@@ -21,3 +21,8 @@
 .saved-cases p {
   margin: 0 0 var(--space-3);
 }
+
+.saved-message {
+  margin: var(--space-4) 0 0;
+  font-weight: 700;
+}

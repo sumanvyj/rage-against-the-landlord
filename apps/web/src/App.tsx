@@ -112,6 +112,7 @@ export function App({ issues = ISSUES }: AppProps) {
               answers={answersByIssue}
               today={todayLocal()}
             />
+            {store.isEmpty && <SavedBar store={store} />}
             <ComplaintBox
               issues={issues}
               text={complaint}
@@ -127,7 +128,7 @@ export function App({ issues = ISSUES }: AppProps) {
                 navigate({ name: 'plan', id });
               }}
             />
-            <SavedBar store={store} />
+            {!store.isEmpty && <SavedBar store={store} />}
           </>
         }
       />
