@@ -1,7 +1,7 @@
 import type { LegalSource, Resource, TenantIssue } from '@ratl/shared';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import type { ContentStatus } from '../../i18n/localizeIssue.ts';
-import { ContentNotice } from './Layout.tsx';
+import { ContentNotice, DraftNotice } from './Layout.tsx';
 
 export interface IssueDetailPageProps {
   issue: TenantIssue;
@@ -33,6 +33,7 @@ export function IssueDetailPage({
       </button>
 
       <ContentNotice status={contentStatus} />
+      <DraftNotice issue={issue} />
 
       <header className="detail-header">
         <span className={`badge badge-${issue.jurisdiction}`}>

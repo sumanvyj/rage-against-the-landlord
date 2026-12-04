@@ -423,7 +423,7 @@ const ch49FeeDeduction: LegalSource = {
   checkedOn: CHECKED_ON,
   verifiedBy: 'ai-only',
   quote:
-    'the landlord is allowed to deduct 50% of the annual Rent Board fee from the security deposit interest payment.',
+    'If a unit is covered by the Rent Ordinance and subject to the annual Rent Board fee, the landlord is allowed to deduct 50% of the annual Rent Board fee from the security deposit interest payment due to the tenant each year.',
 };
 
 const ch49Duty: LegalSource = {
@@ -482,7 +482,7 @@ const depositInterestUnpaid: TenantIssue = {
   shortDescription:
     'San Francisco landlords must pay yearly interest on deposits held for at least a year.',
   summary:
-    'In San Francisco, landlords must pay simple interest on security deposits they have held for at least one year, every year on the anniversary of when they received the deposit, either as a payment or as a credit against rent. This applies to almost every rental unit in the city, including units that are not rent-controlled. The exception is housing where the rent is assisted or subsidized by a government agency. The Rent Board sets the interest rate each year (4.2% for March 2026 through February 2027), and the amount is often small. Landlords may deduct 50% of the annual Rent Board fee from the payment. If you move out, unpaid interest is due within two weeks. A lease clause giving up these rights is void. Disputes generally go to small claims court, not the Rent Board.',
+    'In San Francisco, landlords must pay simple interest on security deposits they have held for at least one year, every year on the anniversary of when they received the deposit, either as a payment or as a credit against rent. This applies to almost every rental unit in the city, including units that are not rent-controlled. The exception is housing where the rent is assisted or subsidized by a government agency. The Rent Board sets the interest rate each year (4.2% for March 2026 through February 2027), and the amount is often small. For rent-controlled units, landlords may deduct 50% of the annual Rent Board fee from the payment. If you move out, unpaid interest is due within two weeks. A lease clause giving up these rights is void. Disputes generally go to small claims court, not the Rent Board.',
   keywords: [
     'deposit interest',
     'security deposit interest',
@@ -501,7 +501,7 @@ const depositInterestUnpaid: TenantIssue = {
   exceptions: [
     'Units where the rent is assisted or subsidized by a government agency (for example, Section 8) are exempt.',
     'No interest is due if the deposit has been held for less than one year.',
-    'Landlords may deduct 50% of the annual Rent Board fee from the interest payment.',
+    'If your unit is covered by the Rent Ordinance and subject to the annual Rent Board fee, your landlord may deduct 50% of that fee from the interest payment.',
   ],
   sources: [
     ch49Statute,

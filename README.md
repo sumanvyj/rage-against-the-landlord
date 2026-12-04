@@ -7,7 +7,7 @@ A tenant rights portal for San Francisco. It turns local and California tenant l
 **Live site:** https://sumanvyj.github.io/rage-against-the-landlord/
 
 > [!IMPORTANT]
-> The app currently runs on **fixture data**: the issues ending in "(fixture)" are fake and describe no real law. Verified legal content is in progress (see [Workstreams](#workstreams)).
+> For the hackathon demo, the site shows **draft** legal guides whose sources a person hasn't verified yet. They're labelled "Draft". To show only verified content, set `SHOW_DRAFTS` to `false` in [`apps/web/src/lib/catalog.ts`](apps/web/src/lib/catalog.ts).
 
 > [!NOTE]
 > Rage Against the Landlord provides AI-assisted legal information, not legal advice or representation. Laws change; verify with the linked sources or a tenant counselor.
@@ -40,7 +40,7 @@ Adding a new legal workflow means adding catalog data, not writing new UI or log
 The app is available in English and San Francisco's required languages under its Language Access Ordinance: **中文** (Traditional Chinese), **Español**, **Filipino** and **Tiếng Việt**. It picks the browser's language and offers a switcher in the header. Only the language choice is remembered; answers never are.
 
 - **App text** lives in [`apps/web/src/i18n/messages/`](apps/web/src/i18n/messages). `en.ts` is the source; the other languages are type-checked against it, so a missing string fails `pnpm typecheck`. They are AI translations pending native-speaker review.
-- **Legal content** can carry translations in the catalog (`TenantIssue.translations`), each marked `reviewedBy: 'human' | 'ai-only'`. Production only shows human-reviewed translations; otherwise the legal text appears in English with a notice. Rules and answers are the same in every language.
+- **Legal content** can carry translations in the catalog (`TenantIssue.translations`), each marked `reviewedBy: 'human' | 'ai-only'`. Unreviewed translations are shown with a warning while `SHOW_DRAFTS` is on, and hidden otherwise (the legal text then appears in English with a notice). Rules and answers are the same in every language.
 - **Letters** stay in English, because landlords, courts and the Rent Board work in English. A translated copy is shown so the tenant knows what they're sending.
 
 ## Getting started

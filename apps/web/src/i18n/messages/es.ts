@@ -16,10 +16,12 @@ export const es: Messages = {
     disclaimerChecked: (date: string) => `Fuentes verificadas el ${date}.`,
   },
   content: {
+    draft:
+      'Borrador: una persona todavía no ha verificado las fuentes de esta guía. Confírmelo con las fuentes enlazadas antes de confiar en ella.',
     englishOnly:
       'Por ahora, esta información legal solo está disponible en inglés. Solo mostramos traducciones después de que una persona las haya revisado.',
     unreviewed:
-      'Traducción automática, todavía sin revisar. Solo se muestra en desarrollo; consulte la versión en inglés.',
+      'Traducción automática, todavía sin revisar. Consulte la versión en inglés.',
   },
   jurisdiction: {
     SF: 'Ley de San Francisco',
@@ -34,6 +36,10 @@ export const es: Messages = {
     harassment: 'Acoso y cierres de acceso',
   },
   discovery: {
+    draftBadge: 'Borrador',
+    comingSoonTitle: 'Próximamente',
+    comingSoon:
+      'Estamos verificando nuestras primeras guías con la ley. Vuelva pronto.',
     heroLine1: 'Conozca sus derechos.',
     heroLine2: 'Hágalos valer.',
     tagline: 'Su propietario tiene abogados. Usted nos tiene a nosotros.',
