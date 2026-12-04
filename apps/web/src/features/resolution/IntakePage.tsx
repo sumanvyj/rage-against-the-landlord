@@ -37,7 +37,7 @@ export function IntakePage({
   onSubmit,
   contentStatus = 'source',
 }: IntakePageProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const lang = contentLang(contentStatus);
   const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [fromLetter, setFromLetter] = useState(initialFromLetter);
@@ -97,11 +97,10 @@ export function IntakePage({
 
       {letterQuestions.length === 0 ? (
         <PhotoReader
-          title="Got a letter from your landlord?"
+          title={t.reader.photoTitle}
           onText={(text) => {
             const found = findAnswers(text, englishQuestions);
-            if (found.length === 0)
-              return "We didn't find any answers in that photo. Fill them in below.";
+            if (found.length === 0) return t.reader.noAnswersFound;
             setAnswers((prev) => ({
               ...Object.fromEntries(found.map((f) => [f.questionId, f.value])),
               ...prev,
@@ -112,7 +111,7 @@ export function IntakePage({
         />
       ) : (
         <section className="reader">
-          <h2>From your letter. Is this right?</h2>
+          <h2>{t.reader.fromLetterTitle}</h2>
           <ul>
             {letterQuestions.map((q) => {
               const value = answers[q.id];
@@ -120,14 +119,16 @@ export function IntakePage({
                 <li key={q.id}>
                   {q.label}:{' '}
                   <mark>
-                    {value === undefined ? 'missing' : formatAnswer(q, value)}
+                    {value === undefined
+                      ? t.reader.missing
+                      : formatAnswer(q, value, locale)}
                   </mark>
                 </li>
               );
             })}
           </ul>
           <details open={showErrors || undefined}>
-            <summary>Change an answer</summary>
+            <summary>{t.reader.changeAnswer}</summary>
             {letterQuestions.map(renderField)}
           </details>
         </section>
@@ -135,9 +136,7 @@ export function IntakePage({
 
       {letterQuestions.length > 0 && otherQuestions.length > 0 && (
         <h2 className="section-title">
-          {otherQuestions.length === 1
-            ? 'Just 1 question left'
-            : `Just ${otherQuestions.length} questions left`}
+          {t.reader.questionsLeft(otherQuestions.length)}
         </h2>
       )}
       {otherQuestions.map(renderField)}

@@ -136,6 +136,43 @@ export const es: Messages = {
     missingInfo: (labels: string[]) =>
       `Necesitamos más información para saber si esta protección se aplica. Por favor, responda: ${labels.join('; ')}.`,
   },
+  reader: {
+    complaintPlaceholder:
+      'Cuéntenos todo en inglés. Por ejemplo: I moved out October 15 and they still have my $2,400 deposit. There was mold too.',
+    englishOnly:
+      'Por ahora solo podemos leer descripciones y cartas escritas en inglés.',
+    addLetterPhoto: 'Agregar una foto de una carta',
+    unreadablePhoto:
+      'No pudimos leer esa foto. Inténtelo de nuevo, más cerca y con más luz.',
+    readFailed: 'No pudimos leer esa foto. Inténtelo de nuevo con más luz.',
+    reading: (percent: number) => `Leyendo… ${percent}%`,
+    privacy: 'Nada de lo que escriba o agregue sale de este dispositivo.',
+    unsorted:
+      'Todavía no sabemos de qué se trata. Agregue más detalles o elija abajo.',
+    noGuide: 'Todavía no hay una guía para esto.',
+    counselorLink: 'Hable con un consejero de la Junta de Rentas',
+    orSearch: 'O busque entre todos los problemas',
+    photoTitle: '¿Recibió una carta de su propietario?',
+    photoText:
+      'Tome una foto y completaremos lo que dice. Se lee en este dispositivo y nunca se sube a internet.',
+    addPhoto: 'Agregar una foto',
+    noAnswersFound: 'No encontramos respuestas en esa foto. Complételas abajo.',
+    fromLetterTitle: 'De su carta. ¿Es correcto?',
+    missing: 'falta',
+    changeAnswer: 'Cambiar una respuesta',
+    questionsLeft: (n: number) =>
+      n === 1 ? 'Solo queda 1 pregunta' : `Solo quedan ${n} preguntas`,
+  },
+  timeline: {
+    late: (n: number) =>
+      `Su propietario lleva ${n === 1 ? '1 día' : `${n} días`} de retraso.`,
+    passed: (n: number) =>
+      `El plazo venció hace ${n === 1 ? '1 día' : `${n} días`}.`,
+    dueToday: 'Hoy vence el plazo de su propietario.',
+    left: (n: number) =>
+      `A su propietario le ${n === 1 ? 'queda 1 día' : `quedan ${n} días`}.`,
+    today: 'Hoy',
+  },
   notFound: {
     title: 'No se encontró.',
     text: 'No pudimos encontrar esa página o ese problema.',

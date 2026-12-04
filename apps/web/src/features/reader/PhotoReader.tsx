@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { readPhoto } from './readPhoto.ts';
 import './reader.css';
 
@@ -9,6 +10,7 @@ export interface PhotoButtonProps {
 }
 
 export function PhotoButton({ label, onText }: PhotoButtonProps) {
+  const { t } = useI18n();
   const [percent, setPercent] = useState<number>();
   const [message, setMessage] = useState<string>();
   const reading = percent !== undefined;
@@ -19,7 +21,7 @@ export function PhotoButton({ label, onText }: PhotoButtonProps) {
     try {
       setMessage(onText(await readPhoto(photo, setPercent)));
     } catch {
-      setMessage("We couldn't read that photo. Try again with more light.");
+      setMessage(t.reader.readFailed);
     } finally {
       setPercent(undefined);
     }
@@ -28,7 +30,7 @@ export function PhotoButton({ label, onText }: PhotoButtonProps) {
   return (
     <>
       <label className="button reader-button" aria-disabled={reading}>
-        {reading ? `Reading… ${percent}%` : label}
+        {reading ? t.reader.reading(percent) : label}
         <input
           id="letter-photo"
           type="file"
@@ -52,14 +54,12 @@ export function PhotoReader({
   title,
   onText,
 }: Omit<PhotoButtonProps, 'label'> & { title: string }) {
+  const { t } = useI18n();
   return (
     <section className="reader" aria-label={title}>
       <h2>{title}</h2>
-      <p>
-        Take a photo and we'll fill in what it says. It's read on this device
-        and never uploaded.
-      </p>
-      <PhotoButton label="Add a photo" onText={onText} />
+      <p>{t.reader.photoText}</p>
+      <PhotoButton label={t.reader.addPhoto} onText={onText} />
     </section>
   );
 }

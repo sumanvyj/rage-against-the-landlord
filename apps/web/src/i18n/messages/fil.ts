@@ -135,6 +135,43 @@ export const fil: Messages = {
     missingInfo: (labels: string[]) =>
       `Kailangan namin ng karagdagang impormasyon para malaman kung naaangkop ang proteksyong ito. Pakisagot: ${labels.join('; ')}.`,
   },
+  reader: {
+    complaintPlaceholder:
+      'Ikuwento ninyo sa amin ang lahat sa Ingles. Halimbawa: I moved out October 15 and they still have my $2,400 deposit. There was mold too.',
+    englishOnly:
+      'Sa ngayon, mga paglalarawan at sulat na nakasulat sa Ingles lamang ang kaya naming basahin.',
+    addLetterPhoto: 'Magdagdag ng litrato ng sulat',
+    unreadablePhoto:
+      'Hindi namin mabasa ang litratong iyon. Subukan ulit nang mas malapit at sa mas maliwanag na lugar.',
+    readFailed:
+      'Hindi namin mabasa ang litratong iyon. Subukan ulit sa mas maliwanag na lugar.',
+    reading: (percent: number) => `Binabasa… ${percent}%`,
+    privacy:
+      'Walang anumang itina-type o idinaragdag ninyo ang lumalabas sa device na ito.',
+    unsorted:
+      'Hindi pa namin matukoy kung tungkol saan ito. Magdagdag pa, o pumili sa ibaba.',
+    noGuide: 'Wala pang gabay para dito.',
+    counselorLink: 'Makipag-usap sa isang counselor ng Rent Board',
+    orSearch: 'O hanapin sa lahat ng isyu',
+    photoTitle: 'May natanggap ba kayong sulat mula sa landlord ninyo?',
+    photoText:
+      'Kumuha ng litrato at pupunan namin ang nakasulat dito. Binabasa ito sa device na ito at hindi kailanman ina-upload.',
+    addPhoto: 'Magdagdag ng litrato',
+    noAnswersFound:
+      'Wala kaming nakitang sagot sa litratong iyon. Punan ang mga ito sa ibaba.',
+    fromLetterTitle: 'Mula sa sulat ninyo. Tama ba ito?',
+    missing: 'kulang',
+    changeAnswer: 'Baguhin ang isang sagot',
+    questionsLeft: (n: number) => `${n} tanong na lang ang natitira`,
+  },
+  timeline: {
+    late: (n: number) => `${n} araw nang huli ang landlord ninyo.`,
+    passed: (n: number) =>
+      `Lumipas na ang deadline ${n} araw na ang nakalipas.`,
+    dueToday: 'Ngayon ang deadline ng landlord ninyo.',
+    left: (n: number) => `May ${n} araw pa ang landlord ninyo.`,
+    today: 'Ngayon',
+  },
   notFound: {
     title: 'Hindi nakita.',
     text: 'Hindi namin mahanap ang page o isyung iyon.',

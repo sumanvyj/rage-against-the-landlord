@@ -105,6 +105,7 @@ export function App({ issues = ISSUES }: AppProps) {
         start={
           <ComplaintBox
             issues={issues}
+            titleOf={(i) => localized.get(i.id)?.issue.title ?? i.title}
             onChoose={({ id, workflow }, found) => {
               if (workflow !== 'guided') return navigate({ name: 'issue', id });
               setAnswersByIssue((prev) => ({ ...prev, [id]: found }));
