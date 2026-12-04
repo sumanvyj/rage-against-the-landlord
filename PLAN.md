@@ -23,6 +23,10 @@ Tagline: **Your landlord has lawyers. You have us.**
 - Preserve SESH_SESSION_PORT behavior.
 - Prefer native React and CSS over introducing dependencies.
 - Optimize for a compelling demo, not production completeness.
+- Tenant data: answers live only in React state. Never write them to localStorage or sessionStorage, never encode them in the URL hash or query string, and send no analytics or third-party requests. Refreshing the page clears all data; say so on the intake page.
+- Code conventions: relative imports use explicit `.ts`/`.tsx` extensions; type-only imports use `import type` (verbatimModuleSyntax); components use named exports.
+- Code in `packages/shared` (catalog and engine) must not touch `window` or `document`; it has no DOM types.
+- Fonts: system font stacks only (e.g. `Impact, 'Arial Narrow Bold', 'Helvetica Neue Condensed', sans-serif` for headings). Icons: inline SVG or Unicode glyphs in a `Record<Category, …>`. No font or icon packages, no Google Fonts.
 
 ## Core user journey
 
@@ -51,6 +55,7 @@ Build a punk-inspired consumer advocacy product, not a conventional legal servic
 - Avoid gradients, excessive rounded corners, generic SaaS aesthetics, or AI sparkles.
 - Responsive and accessible.
 - The brand can be rebellious; legal content and generated letters should be professional, calm, precise, and factual.
+- The name parodies a band. Don't use a raised fist or any logo or artwork resembling the band's.
 
 Suggested copy:
 
@@ -67,7 +72,9 @@ Suggested copy:
 apps/web/
   src/
     App.tsx
+    main.tsx
     styles/
+      tokens.css
       global.css
     features/
       discovery/
@@ -109,6 +116,17 @@ docs/
 
 Each parallel coding session owns specific files. Avoid modifying files assigned to another session.
 
+## Timeline
+
+| Time    | Work                                                                             |
+| ------- | -------------------------------------------------------------------------------- |
+| T+0–15  | Tasks A and F. Task A is time-boxed and merged by T+15.                          |
+| T+15–55 | Tasks B1, B2, C, D, E in parallel against Task A's contracts and fixtures.       |
+| T+30    | Task G starts App.tsx and routing against the fixtures, without waiting for B–F. |
+| T+55    | Feature freeze.                                                                  |
+| T+55–75 | Integration (Task G).                                                            |
+| T+75–90 | QA, demo prep and final deploy (Task H).                                         |
+
 ---
 
 ## Task A — Shared contracts and fixtures
@@ -117,7 +135,23 @@ Priority: P0
 
 Dependencies: None
 
-Complete and merge this task before starting the feature sessions.
+Complete and merge this task before starting the feature sessions. Time-box: merged by T+15.
+
+Owns:
+
+- packages/shared/src/types.ts
+- packages/shared/src/fixtures.ts
+- packages/shared/src/index.ts (barrel; nobody else edits it)
+- Stub files packages/shared/src/catalog/index.ts and packages/shared/src/engine/index.ts (handed over to Tasks B and E)
+- apps/web/src/main.tsx
+- apps/web/src/styles/tokens.css (token names; Task C owns their values)
+- An empty apps/web/src/styles/global.css (handed over to Task C)
+
+Barrel and stubs: `index.ts` already contains `export * from './catalog/index.ts'` and `export * from './engine/index.ts'`. The stubs are `export const tenantIssues: TenantIssue[] = []` and a `generateActionPlan` / `renderTemplate` that throw `'not implemented'`. Tasks B and E fill in their own folders, so the barrel never needs editing again.
+
+`main.tsx` imports `./styles/tokens.css` and `./styles/global.css`. `tokens.css` defines CSS custom properties for colours, fonts, borders and spacing. Task C sets the values; Task D only uses `var(--…)`.
+
+Keep `greet` and its test, and the scaffold `App.test.tsx`, until Task G replaces them.
 
 Define shared TypeScript interfaces for the legal catalog, intake questions, applicability rules, generated action plans, and citations.
 
@@ -142,6 +176,8 @@ export interface LegalSource {
   url: string;
   jurisdiction: 'SF' | 'CA';
   checkedOn: string;
+  verifiedBy: 'human' | 'ai-only';
+  quote: string; // short verbatim excerpt from the source supporting the claim
 }
 
 export interface Question {
@@ -154,16 +190,28 @@ export interface Question {
     value: string;
   }[];
   required?: boolean;
+  allowUnsure?: boolean;
+  affectsEligibility?: boolean;
 }
 
 export interface Condition {
   questionId: string;
-  operator: 'eq' | 'neq' | 'gt' | 'gte' | 'lt' | 'lte';
-  value: Answer;
+  operator:
+    | 'eq'
+    | 'neq'
+    | 'gt'
+    | 'gte'
+    | 'lt'
+    | 'lte'
+    | 'answered'
+    | 'unanswered'
+    | 'daysSinceGt'
+    | 'daysSinceLte';
+  value?: Answer; // for daysSince*: a number of days
 }
 
 export interface EligibilityRule {
-  condition: Condition;
+  conditions: Condition[]; // all must hold
   outcome: 'possible' | 'exception' | 'uncertain';
   explanation: string;
 }
@@ -223,16 +271,38 @@ export interface ActionPlan {
 export type GenerateActionPlan = (
   issue: TenantIssue,
   answers: Answers,
+  today: string, // 'YYYY-MM-DD', local calendar date
 ) => ActionPlan;
 ```
 
 Refine these contracts only if necessary before merging.
 
-Create one representative typed test fixture containing questions, rules, conditional steps, sources, and a letter template. Also create a mock action plan.
+Answer rules:
 
-Define template syntax as `{{questionId}}`.
+- Date answers are ISO `YYYY-MM-DD` strings. The engine never calls `new Date()`; the app passes `today` in.
+- "Unsure" is stored as the string `'unsure'`, and the engine treats it as unanswered.
+- An empty text or number input means unanswered: delete the key, never store `''` or `NaN`.
 
-Establish frontend component interfaces:
+Engine algorithm (Task E implements it; Task B writes data for it):
+
+1. If `workflow === 'urgent'`, return `seek-legal-help`.
+2. If any `exception` rule matches, return `exception-identified`.
+3. If any `affectsEligibility` question is unanswered or `'unsure'`, return `needs-more-information`.
+4. If any `possible` rule matches, return `potentially-applicable`.
+5. Otherwise return `needs-more-information`.
+
+Fixtures: `fixtures.ts` exports `fixtureIssues: TenantIssue[]` with at least 4 issues across at least 3 categories:
+
+- one guided issue that uses every question type, `allowUnsure`, a `daysSince*` rule, and a `{{placeholder}}` with no matching answer;
+- one informational issue;
+- one urgent issue;
+- at least one SF issue and one CA issue.
+
+It also exports `fixturePlans: Record<ActionPlan['applicability'], ActionPlan>`. Mark fixtures clearly as fake, and never ship them in the production app.
+
+Define template syntax as `{{questionId}}`. `{{today}}` is reserved for the current date.
+
+Establish frontend component interfaces. Each feature exports its component as a named export from `features/<x>/<Name>.tsx` with exactly these props. Define each props interface in that file, not in `@ratl/shared`.
 
 ```ts
 interface DiscoveryPageProps {
@@ -263,8 +333,9 @@ interface ActionPlanPageProps {
 
 Acceptance criteria:
 
-- Shared contracts are exported through @ratl/shared.
+- Shared contracts, fixtures and the catalog/engine stubs are exported through @ratl/shared.
 - Fixtures compile under strict TypeScript.
+- The app still builds and runs with `main.tsx`, `tokens.css` and `global.css` in place.
 - All existing tests pass.
 - Feature agents can implement against contracts and fixtures without waiting for the legal catalog or engine.
 - Freeze the interfaces after merging unless integration reveals a blocker.
@@ -277,12 +348,14 @@ Priority: P0
 
 Dependencies: Task A
 
-Owns:
+This is the core AI research component. It is split across two parallel sessions so it doesn't become the bottleneck:
 
-- packages/shared/src/catalog/**
-- docs/methodology.md
+- **B1** owns `packages/shared/src/catalog/deposits.ts`: workflows 1 (§1950.5) and 3 (Chapter 49 interest).
+- **B2** owns `packages/shared/src/catalog/housingServices.ts` (workflow 2, §10.10) and `docs/methodology.md`.
+- `catalog/index.ts` concatenates every catalog file into `tenantIssues`. B1 creates it at the start, with the imports for both files.
+- Each session adds Priority 2 entries (in `rent.ts`, `repairs.ts`, `privacy.ts`, `harassment.ts`; claim one before starting it) only after its guided workflows pass verification.
 
-This is the core AI research component.
+Research sessions need web fetch access. Without it the agent will cite from memory, which is the main way fake citations get in.
 
 Research San Francisco and California tenant protections using official, current government sources. Convert relevant laws into structured TenantIssue entries matching the shared contract.
 
@@ -358,15 +431,28 @@ These can use informational workflows rather than a full questionnaire. High-ris
 - Do not invent deadlines, remedies, statutory citations, or monetary entitlements.
 - Omit any issue or claim that cannot be verified.
 - Clearly distinguish a statutory deadline from a suggested response deadline.
-- Do not recommend withholding rent, ignoring eviction notices, or deducting repair expenses from rent.
+- Do not recommend withholding rent or deducting repair costs from rent, and do not describe either as illegal: both are lawful in narrow cases. Refer the tenant to a tenant counselor. Never recommend ignoring eviction notices.
 - Urgent eviction, lockout, and dangerous housing situations should prioritize qualified local assistance.
+- Every guided issue includes the questions `tenantName`, `landlordName` and `unitAddress` (not marked `affectsEligibility`), so letters can be filled in.
+- Mark every question that decides eligibility with `affectsEligibility: true`.
+
+### Legal points to check against the primary text
+
+These came up in review. Check each one against the law's actual text before encoding it; don't add them from this list.
+
+- **Excessive security deposit:** recent law (AB 12, Civ. Code §1950.5(c)) limits deposits to about one month's rent, with an exception for small landlords. Confirm the cap, the effective date and the exception.
+- **Deposit return:** confirm what the 21-day deadline runs from (the plan assumes move-out) and whether a mailed refund counts. Ask for "date you moved out and returned keys" and "has anything been received". Check whether newer law (AB 2801) adds move-in/move-out photo requirements for the evidence checklist. Describe any bad-faith penalty as "a court may award", never as an entitlement.
+- **§10.10 decreased services:** Rent Ordinance coverage depends on unit type and building age, so add a coverage question marked `affectsEligibility`. Confirm from Rules §10.10 whether coverage is required to petition, and whether the tenant must notify the landlord first.
+- **Chapter 49 interest:** treat the "government-subsidized housing" exception and the "deposit held at least one year" condition as claims to verify in §49.1–49.5. The Rent Board sets the rate each year and it is often small, so the letter asks for an accounting and doesn't suggest a dollar amount.
+- **Excessive rent increase:** the SF Rent Ordinance and the state cap (AB 1482) are separate regimes and easy to misstate. Keep this informational only, with no rules.
 
 Document the AI-assisted source-to-workflow extraction process in docs/methodology.md, including a reusable extraction prompt and verification checklist.
 
 Acceptance criteria:
 
 - Three complete, verified guided workflows.
-- Approximately 10–15 total issues if research quality permits.
+- Target 3 guided + 3–5 informational/urgent issues. Add more only after T+55, and only if they are verified.
+- Guided workflows ship only with `verifiedBy: 'human'` on every source: a human opens each URL and matches the quote. Issues with any `ai-only` source are hidden in production.
 - Valid, unique issue IDs.
 - All source IDs resolve.
 - All rule and template references resolve to valid question IDs.
@@ -384,9 +470,10 @@ Dependencies: Task A
 Owns:
 
 - apps/web/src/styles/global.css
+- The values in apps/web/src/styles/tokens.css (not the token names; those are set by Task A)
 - apps/web/src/features/discovery/**
 
-Implement the primary visual experience and shared design tokens.
+Implement the primary visual experience and the design token values.
 
 ### Homepage
 
@@ -397,7 +484,9 @@ Implement the primary visual experience and shared design tokens.
 - Category cards with icons and issue counts.
 - Featured rights section highlighting lesser-known protections.
 - Search results and category filtering.
-- Footer linking to methodology and legal information disclaimer.
+- Footer linking to the methodology on GitHub (`https://github.com/sumanvyj/rage-against-the-landlord/blob/main/docs/methodology.md`; `docs/` is not part of the Vite build) and showing the disclaimer below.
+
+Disclaimer text (also used by Task D): "Rage Against the Landlord provides AI-assisted legal information, not legal advice or representation. Laws change; verify with the linked sources or a tenant counselor. Sources checked on {checkedOn}."
 
 Implement search using normalized titles, summaries, and keywords. No external search service or LLM necessary.
 
@@ -405,13 +494,13 @@ Implement search using normalized titles, summaries, and keywords. No external s
 
 Display:
 
-- Issue title in the tenant's own language.
+- Issue title phrased the way a tenant would describe it (e.g. "My landlord kept my deposit"). English only.
 - Plain-English summary.
 - Eligibility and exceptions.
 - Relevant legal citations.
 - Primary CTA: "Build your case" for guided workflows.
-- General next steps and resources for informational workflows.
-- Prominent legal assistance guidance for urgent workflows.
+- For informational and urgent workflows, render `actionSteps`, `evidenceChecklist` and `escalationResources` directly on this page (they have no intake or plan pages).
+- Urgent issues show legal-help resources above the fold.
 
 Work against the shared fixture until the real catalog is integrated.
 
@@ -446,7 +535,9 @@ Implement two reusable components that work for any guided issue in the catalog.
 - Show contextual help text.
 - Validate input and required fields.
 - Preserve existing answers when returning from results.
-- Include an explicit unsure option where defined by the catalog.
+- Show an explicit "Not sure" option for questions with `allowUnsure`; store it as `'unsure'`.
+- Empty text or number inputs mean unanswered: delete the key, never store `''` or `NaN`.
+- Note that answers are not saved and a refresh clears them.
 - Provide back and generate-action-plan controls.
 
 ### ActionPlanPage
@@ -456,6 +547,7 @@ Display:
 - Potential applicability and uncertainty.
 - Ordered, personalized action steps.
 - Interactive evidence checklist.
+- The disclaimer from Task C, shown above the letter.
 - Editable letter textarea.
 - Copy letter button with feedback.
 - Copy action plan button.
@@ -465,16 +557,16 @@ Display:
 
 Do not independently implement legal rules or letter generation. Render the ActionPlan object supplied by the parent.
 
-Use shared fixtures for development and tests.
+Use shared fixtures (`fixtureIssues`, `fixturePlans`) for development and tests. Style with the `var(--…)` tokens from `tokens.css`; don't wait for Task C's values.
 
 Acceptance criteria:
 
 - Questionnaire works for every supported field type.
+- Every applicability state in `fixturePlans` renders correctly.
 - Generated plan can be rendered without a backend.
 - Letter is editable and copyable.
-- Copy has a manual fallback if clipboard access fails.
-- Informational and urgent issues are handled safely by the app.
-- No modifications to App.tsx or global.css.
+- Copy uses `navigator.clipboard`. If that fails, select the textarea contents and show "Press Ctrl/Cmd+C". Don't use `document.execCommand`.
+- No modifications to App.tsx, global.css or tokens.css.
 
 ---
 
@@ -494,13 +586,25 @@ Implement pure TypeScript functions:
 generateActionPlan(
   issue: TenantIssue,
   answers: Answers,
+  today: string, // 'YYYY-MM-DD'
 ): ActionPlan
 
 renderTemplate(
   template: string,
   answers: Answers,
+  questions: Question[],
+  today: string,
 ): string
 ```
+
+Implement the engine algorithm defined in Task A.
+
+Template rendering:
+
+- An unresolved token renders as `[<Question.label>]`, e.g. `[Landlord name]`.
+- `{{today}}` renders the `today` argument.
+- Questions whose `id` ends in `Amount` render as USD, e.g. `$2,500.00`.
+- Insert nothing into the letter beyond the template; the disclaimer is shown by the UI, not inside the letter.
 
 ### Engine requirements
 
@@ -518,7 +622,7 @@ renderTemplate(
 - Suppress inappropriate demand letters when a material exception applies.
 - Use local calendar dates when evaluating date-based requirements.
 
-Add focused Vitest coverage for:
+Add focused Vitest coverage in `packages/shared/src/engine/*.test.ts` for:
 
 - Positive eligibility signals.
 - Known exceptions.
@@ -554,28 +658,30 @@ Configure GitHub Pages deployment via GitHub Actions.
 Requirements:
 
 - Trigger on pushes to main and manual workflow dispatch.
-- Install the same Node and pnpm versions used by the repository.
+- Use `actions/setup-node` with `node-version: 22` (Vite 8 needs Node `^20.19.0 || >=22.12.0`) and `pnpm/action-setup`, which reads `packageManager: pnpm@8.8.0`. Do not upgrade pnpm, and do not let CI rewrite the lockfile.
 - Use pnpm install --frozen-lockfile.
 - Build the web application through the existing monorepo commands.
 - Upload apps/web/dist as the Pages artifact.
 - Deploy using the official GitHub Pages actions.
-- Configure the Vite production base path correctly for repository Pages hosting.
-- Preserve local base behavior and SESH_SESSION_PORT.
+- Set `base: './'` in `vite.config.ts`. With hash routing the app is always served from `index.html`, so relative asset paths work both under `/rage-against-the-landlord/` and locally.
+- Preserve SESH_SESSION_PORT behavior.
 - Do not introduce secrets, services, or runtime environment requirements.
-- Ensure images, fonts, and other asset URLs respect the configured base path.
+- Reference public assets with `import.meta.env.BASE_URL`, never a leading `/`.
 
 Use hash-based client navigation to avoid GitHub Pages deep-link 404s.
 
 Reference: https://vite.dev/guide/static-deploy.html#github-pages
 
-Manual owner step: Enable GitHub Actions as the Pages deployment source under repository Settings → Pages.
+Manual owner steps:
+
+- The repository is currently private. GitHub Pages on a private repository needs a paid plan, so either confirm the plan or make the repository public before T+15.
+- Enable GitHub Actions as the Pages deployment source under repository Settings → Pages.
 
 Acceptance criteria:
 
 - Existing scaffold can be deployed before feature integration.
 - Final build deploys on merge to main.
-- Production assets load under the repository subpath.
-- Direct links and page refreshes work.
+- The built scaffold loads at the Pages subpath with all assets. (Hash deep links depend on Task G's routing and are verified in Task H.)
 - Document the deployed URL and any manual setup requirements.
 
 ---
@@ -584,14 +690,13 @@ Acceptance criteria:
 
 Priority: P0
 
-Dependencies: Tasks B–F
+Dependencies: Task A to start (at T+30, against fixtures); Tasks B–F to finish.
 
 Owns:
 
 - apps/web/src/App.tsx
 - apps/web/src/lib/routing.ts
-- packages/shared/src/index.ts
-- Existing scaffold tests that require updating
+- Existing scaffold tests that require updating (including removing `greet` and its test)
 
 Merge feature branches and integrate all components.
 
@@ -604,6 +709,10 @@ Suggested navigation:
 
 Use hash navigation and React state. Do not add a routing dependency unless necessary.
 
+Only `workflow: 'guided'` issues have intake and plan routes. For other issues, `/#/issues/:id/intake` and `/#/issues/:id/plan` redirect to the detail page.
+
+Pass today's local date (`YYYY-MM-DD`) into `generateActionPlan`.
+
 Wire the catalog to DiscoveryPage and IssueDetailPage.
 
 Wire IntakePage submission to generateActionPlan, then render ActionPlanPage.
@@ -612,7 +721,7 @@ Handle invalid issue IDs, browser back navigation, direct links, and refreshed r
 
 For refreshed result pages, return the user to the relevant intake rather than fabricating previous answers.
 
-Update shared barrel exports to expose the real catalog and engine.
+The shared barrel already exports the catalog and engine (Task A), so no barrel changes are needed. Hide issues with any `ai-only` source in production.
 
 Remove scaffold placeholder content from the production application. Retain useful test fixtures.
 
@@ -638,11 +747,11 @@ Test three complete user journeys:
 
 ### Scenario 1: Unreturned deposit
 
-A tenant moved out more than three weeks ago and has received neither their deposit nor an explanation.
+A tenant moved out 22 or more days ago and has received neither their deposit nor an explanation.
 
 Expected: appropriate potential claim, evidence checklist, refund request letter, and escalation resources.
 
-Also test a tenant who moved out only a few days ago.
+Also test a tenant who moved out only a few days ago, and the boundary: exactly 21 days vs 22 days since move-out.
 
 ### Scenario 2: Removed housing service
 
@@ -656,7 +765,7 @@ A long-term SF tenant has never knowingly received deposit interest or rent cred
 
 Expected: relevant eligibility questions, exceptions, and a letter requesting an accounting of unpaid interest.
 
-Also test a deposit held for less than one year and government-subsidized housing.
+Also test whichever exceptions Task B verified in Chapter 49 (the plan assumes a deposit held less than one year and government-subsidized housing).
 
 ### Final checks
 
@@ -667,8 +776,9 @@ Also test a deposit held for less than one year and government-subsidized housin
 - Verify copy-to-clipboard functionality.
 - Verify deployed production site.
 - Confirm all root-level checks pass.
-
-Display a clear notice that the application provides AI-assisted legal information, not legal representation or individualized professional legal advice.
+- Verify hash deep links and page refreshes on the deployed site.
+- Confirm the disclaimer (built in Tasks C and D) appears in the footer and above every letter.
+- Confirm no answers are stored in localStorage, sessionStorage or the URL.
 
 ## Definition of done
 
@@ -690,13 +800,14 @@ Do not begin stretch features until the core demo works.
 
 ## Parallel coding session protocol
 
-- Start Tasks A and F immediately.
-- Merge Task A before branching Tasks B, C, D, and E.
+- Follow the Timeline above. Start Tasks A and F immediately.
+- Merge Task A (by T+15) before branching Tasks B1, B2, C, D, and E.
 - Each session may modify only its assigned files and colocated tests.
 - Do not change shared interfaces without coordinating with the integration lead.
 - Do not independently install dependencies or edit lockfiles.
 - Use fixtures to test features while parallel branches are incomplete.
 - Commit small, focused changes.
+- Run `pnpm format` before every commit, so integration doesn't inherit formatting noise.
 - Report tests run, incomplete work, assumptions, and integration requirements.
 - Do not wait for unrelated sessions to finish.
 - Integration lead owns final wiring and merges.
