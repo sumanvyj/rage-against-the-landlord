@@ -9,7 +9,7 @@ import {
 import { DiscoveryPage } from './features/discovery/DiscoveryPage.tsx';
 import { IssueDetailPage } from './features/discovery/IssueDetailPage.tsx';
 import { contentLang } from './features/discovery/IssueDetailPage.tsx';
-import { Layout } from './features/discovery/Layout.tsx';
+import { ContentNotice, Layout } from './features/discovery/Layout.tsx';
 import { CaseTimeline } from './features/reader/CaseTimeline.tsx';
 import { ComplaintBox } from './features/reader/ComplaintBox.tsx';
 import {
@@ -29,7 +29,11 @@ import {
   type Saved,
 } from './features/saved/useSaved.ts';
 import { useI18n } from './i18n/I18nProvider.tsx';
-import { localizeExplanation, localizeIssue } from './i18n/localizeIssue.ts';
+import {
+  localizeExplanation,
+  localizeIssue,
+  type LocalizedIssue,
+} from './i18n/localizeIssue.ts';
 import { SHOW_DRAFTS, visibleIssues } from './lib/catalog.ts';
 import {
   hrefFor,
@@ -82,7 +86,12 @@ export function App({ issues = ISSUES }: AppProps) {
     // Re-run only when the target changes, not on every new route object.
   }, [redirectHref]);
 
-  const view = issue ? localized.get(issue.id) : undefined;
+  // With only its homepage text translated, a guide stays in English.
+  const local = issue && localized.get(issue.id);
+  const view: LocalizedIssue | undefined =
+    issue && local?.translation && !local.translation.summary
+      ? { issue, status: 'english-fallback' }
+      : local;
 
   // The letter to send is always rendered from the English issue; everything
   // else (and the letter's translated copy) from the localized one.
@@ -117,6 +126,9 @@ export function App({ issues = ISSUES }: AppProps) {
         onSelectIssue={(id) => navigate({ name: 'issue', id })}
         start={
           <>
+            {[...localized.values()].some((l) => l.status === 'unreviewed') && (
+              <ContentNotice status="unreviewed" />
+            )}
             <SavedCases
               issues={issues.map((i) => localized.get(i.id)?.issue ?? i)}
               store={store}

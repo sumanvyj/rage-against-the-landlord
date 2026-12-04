@@ -155,6 +155,8 @@ export interface IssueTranslation {
   >;
   /** Lines up with `eligibilityRules`: translated `explanation`s. */
   ruleExplanations?: (string | undefined)[];
+  /** Replaces the `landlordDeadline` of every rule that has one. */
+  landlordDeadline?: string;
   actionSteps?: ({ title?: string; description?: string } | undefined)[];
   /**
    * The letter template translated, using the same {{placeholders}}. Shown to
