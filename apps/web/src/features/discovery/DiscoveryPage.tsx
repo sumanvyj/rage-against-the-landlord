@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Category, TenantIssue } from '@ratl/shared';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { isVerified } from '../../lib/catalog.ts';
@@ -7,9 +7,15 @@ import { CATEGORIES, CATEGORY_ICONS, searchIssues } from './categories.ts';
 export interface DiscoveryPageProps {
   issues: TenantIssue[];
   onSelectIssue: (id: string) => void;
+  /** The main way in, above the search box. */
+  start?: ReactNode;
 }
 
-export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
+export function DiscoveryPage({
+  issues,
+  onSelectIssue,
+  start,
+}: DiscoveryPageProps) {
   const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
@@ -63,8 +69,11 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
     <div className="discovery">
       <section className="hero">
         {hero}
+        {start}
         <label className="search">
-          <span className="search-label">{t.discovery.searchLabel}</span>
+          <span className={start ? 'help' : 'search-label'}>
+            {start ? 'Or search all issues' : t.discovery.searchLabel}
+          </span>
           <input
             type="search"
             value={query}

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  buildTimeline,
   generateActionPlan,
   tenantIssues,
   type Answers,
@@ -8,6 +9,8 @@ import {
 import { DiscoveryPage } from './features/discovery/DiscoveryPage.tsx';
 import { IssueDetailPage } from './features/discovery/IssueDetailPage.tsx';
 import { Layout } from './features/discovery/Layout.tsx';
+import { CaseTimeline } from './features/reader/CaseTimeline.tsx';
+import { ComplaintBox } from './features/reader/ComplaintBox.tsx';
 import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
 import { useI18n } from './i18n/I18nProvider.tsx';
@@ -47,6 +50,8 @@ export function App({ issues = ISSUES }: AppProps) {
   const [answersByIssue, setAnswersByIssue] = useState<Record<string, Answers>>(
     {},
   );
+
+  const [fromLetter, setFromLetter] = useState<Record<string, string[]>>({});
 
   const issue =
     'id' in route ? issues.find((i) => i.id === route.id) : undefined;
@@ -92,6 +97,17 @@ export function App({ issues = ISSUES }: AppProps) {
       <DiscoveryPage
         issues={issues.map((i) => localized.get(i.id)?.issue ?? i)}
         onSelectIssue={(id) => navigate({ name: 'issue', id })}
+        start={
+          <ComplaintBox
+            issues={issues}
+            onChoose={({ id, workflow }, found) => {
+              if (workflow !== 'guided') return navigate({ name: 'issue', id });
+              setAnswersByIssue((prev) => ({ ...prev, [id]: found }));
+              setFromLetter((prev) => ({ ...prev, [id]: Object.keys(found) }));
+              navigate({ name: 'plan', id });
+            }}
+          />
+        }
       />
     );
   } else if (!issue || !view) {
@@ -111,6 +127,8 @@ export function App({ issues = ISSUES }: AppProps) {
         issue={view.issue}
         contentStatus={view.status}
         initialAnswers={answers ?? {}}
+        initialFromLetter={fromLetter[issue.id]}
+        englishQuestions={issue.questions}
         onBack={() => navigate({ name: 'issue', id: issue.id })}
         onSubmit={(next) => {
           setAnswersByIssue((prev) => ({ ...prev, [issue.id]: next }));
@@ -118,10 +136,14 @@ export function App({ issues = ISSUES }: AppProps) {
         }}
       />
     );
-  } else if (plan) {
+  } else if (plan && answers) {
+    const timeline = buildTimeline(view.issue, answers, todayLocal());
     page = (
       <ActionPlanPage
         key={issue.id}
+        timeline={
+          timeline && <CaseTimeline timeline={timeline} today={todayLocal()} />
+        }
         issue={view.issue}
         plan={plan.plan}
         letterTranslation={plan.translatedLetter}
@@ -133,6 +155,7 @@ export function App({ issues = ISSUES }: AppProps) {
             delete next[issue.id];
             return next;
           });
+          setFromLetter((prev) => ({ ...prev, [issue.id]: [] }));
           navigate({ name: 'home' });
         }}
       />

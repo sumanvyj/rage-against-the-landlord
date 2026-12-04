@@ -231,6 +231,7 @@ const depositNotReturned: TenantIssue = {
       outcome: 'uncertain',
       explanation:
         'It has been 21 days or fewer since you moved out, so your landlord may still be within the deadline.',
+      landlordDeadline: 'Deadline to return your deposit',
     },
     {
       conditions: [
@@ -240,6 +241,7 @@ const depositNotReturned: TenantIssue = {
       outcome: 'possible',
       explanation:
         'More than 21 days have passed since you moved out and you have received neither your deposit nor an itemized statement.',
+      landlordDeadline: 'Deadline to return your deposit',
     },
     {
       conditions: [
@@ -253,6 +255,7 @@ const depositNotReturned: TenantIssue = {
       outcome: 'possible',
       explanation:
         'More than 21 days have passed and part of your deposit was kept without an itemized statement.',
+      landlordDeadline: 'Deadline to return your deposit',
     },
     {
       conditions: [

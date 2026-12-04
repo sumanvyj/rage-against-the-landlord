@@ -3,9 +3,13 @@
 
 import type { TenantIssue } from '../types.ts';
 import { depositIssues } from './deposits.ts';
+import { entryLockoutIssues } from './entry-lockout.ts';
+import { repairsRentIssues } from './repairs-rent.ts';
 import { housingServicesIssues } from './housingServices.ts';
 
 export const tenantIssues: TenantIssue[] = [
   ...depositIssues,
   ...housingServicesIssues,
+  ...repairsRentIssues,
+  ...entryLockoutIssues,
 ];

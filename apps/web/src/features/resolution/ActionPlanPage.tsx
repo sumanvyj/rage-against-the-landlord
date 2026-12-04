@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { ActionPlan, Applicability, TenantIssue } from '@ratl/shared';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import type { ContentStatus } from '../../i18n/localizeIssue.ts';
@@ -19,6 +19,7 @@ export interface ActionPlanPageProps {
   plan: ActionPlan;
   onBack: () => void;
   onRestart: () => void;
+  timeline?: ReactNode;
   /** Read-only translated copy of the letter, when one exists. */
   letterTranslation?: string;
   /** Whether the issue text is translated; defaults to the English source. */
@@ -39,6 +40,7 @@ export function ActionPlanPage({
   plan,
   onBack,
   onRestart,
+  timeline,
   letterTranslation,
   contentStatus = 'source',
 }: ActionPlanPageProps) {
@@ -80,6 +82,8 @@ export function ActionPlanPage({
       </p>
       <ContentNotice status={contentStatus} />
       <DraftNotice issue={issue} />
+
+      {timeline}
 
       <section className={`status status-${TONE[plan.applicability]}`}>
         <h2>{t.plan.applicability[plan.applicability]}</h2>
