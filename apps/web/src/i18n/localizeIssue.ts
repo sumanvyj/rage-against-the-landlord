@@ -13,7 +13,7 @@ import type { Messages } from './messages/en.ts';
 /**
  * - `source`: the issue is shown in its original English (locale is 'en').
  * - `translated`: a human-reviewed translation is shown.
- * - `unreviewed`: a machine translation is shown (development only).
+ * - `unreviewed`: a machine translation is shown, with a warning.
  * - `english-fallback`: no usable translation; English is shown instead.
  */
 export type ContentStatus =

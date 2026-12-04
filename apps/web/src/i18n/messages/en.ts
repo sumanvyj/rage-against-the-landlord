@@ -16,10 +16,12 @@ export const en = {
     disclaimerChecked: (date: string) => `Sources checked on ${date}.`,
   },
   content: {
+    draft:
+      "Draft: a person hasn't checked this guide's sources yet. Verify with the linked sources before relying on it.",
     englishOnly:
       'This legal information is only available in English for now. We show translations only after a person has reviewed them.',
     unreviewed:
-      'Machine translation, not yet reviewed. Shown in development only; check the English.',
+      'Machine translation, not yet reviewed. Check the English version.',
   },
   jurisdiction: {
     SF: 'San Francisco law',
@@ -34,6 +36,10 @@ export const en = {
     harassment: 'Harassment & lockouts',
   },
   discovery: {
+    draftBadge: 'Draft',
+    comingSoonTitle: 'Coming soon',
+    comingSoon:
+      "We're checking our first guides against the law. Check back soon.",
     heroLine1: 'Know your rights.',
     heroLine2: 'Make them count.',
     tagline: 'Your landlord has lawyers. You have us.',
