@@ -68,7 +68,7 @@ it('deletes everything from any page and goes home', async () => {
   save(40);
   render(<App issues={fixtureIssues} />);
   await go(`#/issues/${fixtureGuidedIssue.id}/intake`);
-  fireEvent.click(screen.getByText('Delete my answers'));
+  fireEvent.click(screen.getByText('Delete everything'));
   expect(window.location.hash).toBe('#/');
   expect(box().value).toBe('');
   expect(screen.getByText(/^Deleted\./)).toBeVisible();
@@ -114,4 +114,29 @@ it('offers to save once there is a plan, and only saves if asked', async () => {
   fireEvent.click(screen.getAllByText('Save on this device')[0]!);
   expect(screen.getByText('Saved on this device.')).toBeVisible();
   expect(localStorage.getItem(KEY)).not.toBeNull();
+});
+
+it('keeps several cases, even of one problem, and deletes only one', async () => {
+  render(<App issues={fixtureIssues} />);
+  const start = async (value: string) => {
+    fireEvent.change(box(), { target: { value } });
+    fireEvent.click(screen.getByText(/kept my deposit.*→/));
+    await go(window.location.hash);
+    fireEvent.click(screen.getByText('+ Add another case'));
+    await go('#/');
+    expect(box().value).toBe('');
+  };
+  await start('I moved out October 1 and they kept my deposit.');
+  await start('I moved out November 1 and they kept my deposit.');
+  expect(screen.getByText('Your cases (2)')).toBeVisible();
+  expect(screen.getAllByText('Open my plan')).toHaveLength(2);
+
+  // The same words open the same case instead of making a copy.
+  await start('I moved out October 1 and they kept my deposit.');
+  expect(screen.getByText('Your cases (2)')).toBeVisible();
+
+  fireEvent.click(screen.getAllByText('Delete this case')[0]!);
+  expect(screen.getByText('Your cases (1)')).toBeVisible();
+  expect(screen.getByText(/November 1/)).toBeVisible();
+  expect(sessionStorage.getItem(KEY)).not.toContain('October 1');
 });

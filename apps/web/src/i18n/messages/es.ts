@@ -137,6 +137,11 @@ export const es: Messages = {
       `Necesitamos más información para saber si esta protección se aplica. Por favor, responda: ${labels.join('; ')}.`,
   },
   saved: {
+    myCases: 'Sus casos',
+    addCase: 'Agregar otro caso',
+    deleteCase: 'Borrar este caso',
+    confirmCase:
+      '¿Borrar este caso? Sus otros casos se conservan. No se puede deshacer.',
     ask: '¿Va a volver más tarde? Guarde su plan, salvo que comparta este dispositivo.',
     notNow: 'Ahora no',
     saved: 'Guardado en este dispositivo.',
@@ -147,8 +152,8 @@ export const es: Messages = {
     blocked:
       'Su navegador no permite guardar sus respuestas. Se borrarán si actualiza la página.',
     keep: 'Guardar en este dispositivo',
-    delete: 'Borrar mis respuestas',
-    confirm: '¿Borrar todas sus respuestas? No se puede deshacer.',
+    delete: 'Borrar todo',
+    confirm: '¿Borrar todos sus casos y respuestas? No se puede deshacer.',
     deleted: 'Borradas. Este sitio no tiene ninguna de sus respuestas.',
     deleteFailed:
       'Su navegador impidió borrarlas. Borre los datos de este sitio en la configuración del navegador.',

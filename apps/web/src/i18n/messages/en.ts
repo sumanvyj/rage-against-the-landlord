@@ -134,6 +134,11 @@ export const en = {
       `We need more information to tell whether this protection applies. Please answer: ${labels.join('; ')}.`,
   },
   saved: {
+    myCases: 'Your cases',
+    addCase: 'Add another case',
+    deleteCase: 'Delete this case',
+    confirmCase:
+      "Delete this case? Your other cases stay. You can't undo this.",
     ask: 'Coming back later? Save your plan, unless you share this device.',
     notNow: 'Not now',
     saved: 'Saved on this device.',
@@ -143,8 +148,8 @@ export const en = {
       'Your answers are saved on this device. Anyone who uses it can open them. Safari may delete them after a week without a visit.',
     blocked: "Your browser won't save your answers. A refresh will clear them.",
     keep: 'Save on this device',
-    delete: 'Delete my answers',
-    confirm: "Delete all your answers? You can't undo this.",
+    delete: 'Delete everything',
+    confirm: "Delete all your cases and answers? You can't undo this.",
     deleted: 'Deleted. This site has none of your answers.',
     deleteFailed:
       "Your browser blocked deleting. Clear this site's data in your browser settings.",

@@ -136,6 +136,11 @@ export const fil: Messages = {
       `Kailangan namin ng karagdagang impormasyon para malaman kung naaangkop ang proteksyong ito. Pakisagot: ${labels.join('; ')}.`,
   },
   saved: {
+    myCases: 'Ang inyong mga kaso',
+    addCase: 'Magdagdag ng isa pang kaso',
+    deleteCase: 'Burahin ang kasong ito',
+    confirmCase:
+      'Burahin ang kasong ito? Mananatili ang iba ninyong kaso. Hindi na ito maibabalik.',
     ask: 'Babalik ba kayo? I-save ang inyong plano, maliban kung may kahati kayo sa device na ito.',
     notNow: 'Hindi muna',
     saved: 'Na-save sa device na ito.',
@@ -146,8 +151,9 @@ export const fil: Messages = {
     blocked:
       'Hindi ma-save ng browser ang inyong mga sagot. Mabubura ang mga ito kapag ni-refresh ninyo ang page.',
     keep: 'I-save sa device na ito',
-    delete: 'Burahin ang aking mga sagot',
-    confirm: 'Burahin ang lahat ng inyong sagot? Hindi na ito maibabalik.',
+    delete: 'Burahin lahat',
+    confirm:
+      'Burahin ang lahat ng inyong kaso at sagot? Hindi na ito maibabalik.',
     deleted: 'Nabura na. Walang natitirang sagot ninyo sa site na ito.',
     deleteFailed:
       'Hinarang ng browser ang pagbura. Burahin ang data ng site na ito sa settings ng browser.',

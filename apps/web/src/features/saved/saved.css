@@ -49,3 +49,39 @@
 .save-prompt .button {
   padding-inline: var(--space-3);
 }
+
+.saved-case {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border);
+  border-left: 10px solid var(--color-accent);
+  background: #fff;
+}
+
+.saved-case h3 {
+  margin: 0 0 var(--space-2);
+}
+
+.saved-words {
+  overflow: hidden;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-nav {
+  margin: 0 0 var(--space-3);
+}
+
+.save-prompt .actions,
+.case-nav {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+
+.save-prompt .button,
+.case-nav .button {
+  padding: var(--space-2);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}

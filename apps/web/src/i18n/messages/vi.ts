@@ -134,6 +134,11 @@ export const vi: Messages = {
       `Chúng tôi cần thêm thông tin để biết sự bảo vệ này có được áp dụng hay không. Vui lòng trả lời: ${labels.join('; ')}.`,
   },
   saved: {
+    myCases: 'Các vụ việc của quý vị',
+    addCase: 'Thêm vụ việc khác',
+    deleteCase: 'Xóa vụ việc này',
+    confirmCase:
+      'Xóa vụ việc này? Các vụ việc khác vẫn được giữ lại. Không thể hoàn tác.',
     ask: 'Quý vị sẽ quay lại sau? Hãy lưu kế hoạch, trừ khi dùng chung thiết bị này.',
     notNow: 'Để sau',
     saved: 'Đã lưu trên thiết bị này.',
@@ -144,8 +149,9 @@ export const vi: Messages = {
     blocked:
       'Trình duyệt không cho lưu câu trả lời. Chúng sẽ bị xóa khi quý vị tải lại trang.',
     keep: 'Lưu trên thiết bị này',
-    delete: 'Xóa câu trả lời của tôi',
-    confirm: 'Xóa tất cả câu trả lời của quý vị? Không thể hoàn tác.',
+    delete: 'Xóa tất cả',
+    confirm:
+      'Xóa tất cả vụ việc và câu trả lời của quý vị? Không thể hoàn tác.',
     deleted: 'Đã xóa. Trang này không còn câu trả lời nào của quý vị.',
     deleteFailed:
       'Trình duyệt đã chặn việc xóa. Hãy xóa dữ liệu của trang này trong phần cài đặt trình duyệt.',
