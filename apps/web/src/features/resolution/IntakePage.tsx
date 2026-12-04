@@ -9,6 +9,10 @@ import {
 import { findAnswers } from '../reader/findAnswers.ts';
 import { formatAnswer } from '../reader/format.ts';
 import { PhotoReader } from '../reader/PhotoReader.tsx';
+import { useI18n } from '../../i18n/I18nProvider.tsx';
+import type { ContentStatus } from '../../i18n/localizeIssue.ts';
+import { ContentNotice } from '../discovery/Layout.tsx';
+import { contentLang } from '../discovery/IssueDetailPage.tsx';
 import './resolution.css';
 
 export interface IntakePageProps {
@@ -16,17 +20,25 @@ export interface IntakePageProps {
   initialAnswers: Answers;
   /** Question ids already answered by the tenant's letter. */
   initialFromLetter?: string[];
+  /** Letters are in English, so they are matched to the English labels. */
+  englishQuestions?: Question[];
   onBack: () => void;
   onSubmit: (answers: Answers) => void;
+  /** Whether the question text is translated; defaults to the English source. */
+  contentStatus?: ContentStatus;
 }
 
 export function IntakePage({
   issue,
   initialAnswers,
   initialFromLetter = [],
+  englishQuestions = issue.questions,
   onBack,
   onSubmit,
+  contentStatus = 'source',
 }: IntakePageProps) {
+  const { t } = useI18n();
+  const lang = contentLang(contentStatus);
   const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [fromLetter, setFromLetter] = useState(initialFromLetter);
   const [showErrors, setShowErrors] = useState(false);
@@ -66,26 +78,27 @@ export function IntakePage({
       value={answers[q.id]}
       onChange={(v) => setAnswer(q.id, v)}
       error={showErrors && !!q.required && answers[q.id] === undefined}
+      lang={lang}
     />
   );
 
   return (
     <form className="intake" onSubmit={handleSubmit} noValidate>
       <button type="button" className="link-button" onClick={onBack}>
-        ← Back to the issue
+        {t.intake.back}
       </button>
-      <h1 className="page-title">Build your case.</h1>
-      <p className="lede">{issue.title}</p>
-      <p className="notice">
-        Your answers stay in this browser tab. They are never saved or sent
-        anywhere, and refreshing the page clears them.
+      <h1 className="page-title">{t.intake.title}</h1>
+      <p className="lede" lang={lang}>
+        {issue.title}
       </p>
+      <p className="notice">{t.intake.privacy}</p>
+      <ContentNotice status={contentStatus} />
 
       {letterQuestions.length === 0 ? (
         <PhotoReader
           title="Got a letter from your landlord?"
           onText={(text) => {
-            const found = findAnswers(text, issue.questions);
+            const found = findAnswers(text, englishQuestions);
             if (found.length === 0)
               return "We didn't find any answers in that photo. Fill them in below.";
             setAnswers((prev) => ({
@@ -130,13 +143,13 @@ export function IntakePage({
 
       {showErrors && missing.length > 0 && (
         <p className="form-error" role="alert">
-          Please answer the required questions marked above.
+          {t.intake.formError}
         </p>
       )}
 
       <div className="actions">
         <button type="submit" className="button button-primary">
-          Get my action plan
+          {t.intake.submit}
         </button>
       </div>
     </form>
@@ -150,30 +163,35 @@ interface FieldProps {
   value: Answer | undefined;
   onChange: (value: Answer | undefined) => void;
   error: boolean;
+  /** Set to 'en' when question text is shown untranslated. */
+  lang?: string;
 }
 
-function Field({ question: q, value, onChange, error }: FieldProps) {
+function Field({ question: q, value, onChange, error, lang }: FieldProps) {
+  const { t } = useI18n();
   const id = fieldId(q);
   const helpId = q.helpText ? `${id}-help` : undefined;
   const label = (
     <>
-      {q.label}
-      {q.required && <span className="required"> (required)</span>}
+      <span lang={lang}>{q.label}</span>
+      {q.required && <span className="required"> {t.intake.required}</span>}
     </>
   );
   const help = q.helpText && (
-    <p id={helpId} className="help">
+    <p id={helpId} className="help" lang={lang}>
       {q.helpText}
     </p>
   );
-  const errorText = error && <p className="field-error">This is required.</p>;
+  const errorText = error && (
+    <p className="field-error">{t.intake.fieldRequired}</p>
+  );
 
   if (q.type === 'boolean') {
     const choices: { label: string; value: Answer }[] = [
-      { label: 'Yes', value: true },
-      { label: 'No', value: false },
+      { label: t.intake.yes, value: true },
+      { label: t.intake.no, value: false },
     ];
-    if (q.allowUnsure) choices.push({ label: 'Not sure', value: UNSURE });
+    if (q.allowUnsure) choices.push({ label: t.intake.unsure, value: UNSURE });
     return (
       <fieldset className={`field${error ? ' has-error' : ''}`}>
         <legend>{label}</legend>
@@ -211,13 +229,13 @@ function Field({ question: q, value, onChange, error }: FieldProps) {
         value={value === undefined ? '' : String(value)}
         onChange={(e) => onChange(e.target.value || undefined)}
       >
-        <option value="">Choose…</option>
+        <option value="">{t.intake.choose}</option>
         {q.options?.map((o) => (
-          <option key={o.value} value={o.value}>
+          <option key={o.value} value={o.value} lang={lang}>
             {o.label}
           </option>
         ))}
-        {q.allowUnsure && <option value={UNSURE}>Not sure</option>}
+        {q.allowUnsure && <option value={UNSURE}>{t.intake.unsure}</option>}
       </select>
     );
   } else if (q.type === 'number') {
@@ -260,7 +278,7 @@ function Field({ question: q, value, onChange, error }: FieldProps) {
             checked={value === UNSURE}
             onChange={(e) => onChange(e.target.checked ? UNSURE : undefined)}
           />
-          Not sure
+          {t.intake.unsure}
         </label>
       )}
       {errorText}

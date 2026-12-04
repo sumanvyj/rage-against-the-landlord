@@ -1,26 +1,24 @@
 import type { Category, TenantIssue } from '@ratl/shared';
 
-export const CATEGORY_INFO: Record<Category, { label: string; icon: string }> =
-  {
-    deposits: { label: 'Deposits', icon: '$' },
-    rent: { label: 'Rent', icon: '↑' },
-    repairs: { label: 'Repairs', icon: '⚒' },
-    'housing-services': { label: 'Housing services', icon: '⌂' },
-    privacy: { label: 'Privacy & entry', icon: '⚿' },
-    harassment: { label: 'Harassment & lockouts', icon: '⚠' },
-  };
+// Labels come from the UI dictionary (t.categories).
+export const CATEGORY_ICONS: Record<Category, string> = {
+  deposits: '$',
+  rent: '↑',
+  repairs: '⚒',
+  'housing-services': '⌂',
+  privacy: '⚿',
+  harassment: '⚠',
+};
 
-export const CATEGORIES = Object.keys(CATEGORY_INFO) as Category[];
+export const CATEGORIES = Object.keys(CATEGORY_ICONS) as Category[];
 
-export const JURISDICTION_LABEL = {
-  SF: 'San Francisco law',
-  CA: 'California law',
-} as const;
-
-const normalize = (text: string) =>
+/** Lowercase, accent-insensitive, punctuation-free. Works for CJK too. */
+export const normalize = (text: string) =>
   text
     .toLowerCase()
     .normalize('NFKD')
+    .replace(/\p{M}/gu, '') // drop accents: "tiền" → "tien", "depósito" → "deposito"
+    .replace(/đ/g, 'd')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
     .replace(/\s+/g, ' ')
     .trim();

@@ -140,6 +140,10 @@ Builds everything that runs in the browser, using `fixtureIssues` / `fixturePlan
 - The engine (Task E) is here because it runs at runtime; it implements the algorithm in Task A over whatever the catalog provides.
 - Swapping fixtures for the real catalog is one line in App.tsx: `fixtureIssues` → `tenantIssues`.
 
+### Translations
+
+The app supports English plus SF's required languages (`zh-Hant`, `es`, `fil`, `vi`). App text is owned by the app workstream. Legal content translations are optional catalog data owned by the catalog workstream: add them as `TenantIssue.translations[locale]`, keep the English as the source of truth, and set `reviewedBy: 'human'` only after a fluent speaker has checked the legal meaning. Production shows only human-reviewed translations; `validateIssues()` checks translation references. Letters are always sent in English, with a translated copy for the tenant.
+
 ### Changing the contract
 
 `types.ts` and `validate.ts` are the hand-off between the two workstreams. Change them only when both people agree, in a small commit of its own on main that updates `fixtures.ts` to match, so both sides pick it up with one rebase.

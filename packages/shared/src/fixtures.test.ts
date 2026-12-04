@@ -41,3 +41,29 @@ describe('validateIssues', () => {
     );
   });
 });
+
+describe('validateIssues translations', () => {
+  it('reports broken translation references', () => {
+    const broken = {
+      ...fixtureIssues[0]!,
+      translations: {
+        es: {
+          reviewedBy: 'ai-only' as const,
+          eligibility: ['a', 'b', 'c', 'd'],
+          questions: {
+            nope: { label: 'x' },
+            depositAppliedToRent: { options: { maybe: 'Quizás' } },
+          },
+          letterTemplate: 'Hola {{missing}}',
+        },
+      },
+    };
+    const errors = validateIssues([broken]);
+    expect(errors.some((e) => e.includes('eligibility has more'))).toBe(true);
+    expect(errors.some((e) => e.includes('unknown question "nope"'))).toBe(
+      true,
+    );
+    expect(errors.some((e) => e.includes('no option "maybe"'))).toBe(true);
+    expect(errors.some((e) => e.includes('"{{missing}}"'))).toBe(true);
+  });
+});

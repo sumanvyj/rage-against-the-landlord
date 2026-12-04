@@ -45,7 +45,7 @@ describe('App', () => {
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'parking' },
     });
-    expect(screen.getByText('1 matching issues')).toBeInTheDocument();
+    expect(screen.getByText('1 matching issue')).toBeInTheDocument();
 
     fireEvent.change(screen.getByRole('searchbox'), {
       target: { value: 'zzzz' },

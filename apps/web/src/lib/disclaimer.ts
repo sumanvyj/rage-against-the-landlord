@@ -1,4 +1,5 @@
 import type { LegalSource } from '@ratl/shared';
+import type { Messages } from '../i18n/messages/en.ts';
 
 export const METHODOLOGY_URL =
   'https://github.com/sumanvyj/rage-against-the-landlord/blob/main/docs/methodology.md';
@@ -11,8 +12,8 @@ export function latestCheckedOn(sources: LegalSource[]): string | undefined {
     .at(-1);
 }
 
-export function disclaimerText(checkedOn?: string): string {
-  const base =
-    'Rage Against the Landlord provides AI-assisted legal information, not legal advice or representation. Laws change; verify with the linked sources or a tenant counselor.';
-  return checkedOn ? `${base} Sources checked on ${checkedOn}.` : base;
+export function disclaimerText(t: Messages, checkedOn?: string): string {
+  return checkedOn
+    ? `${t.layout.disclaimer} ${t.layout.disclaimerChecked(checkedOn)}`
+    : t.layout.disclaimer;
 }
