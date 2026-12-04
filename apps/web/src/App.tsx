@@ -8,9 +8,14 @@ import {
 } from '@ratl/shared';
 import { DiscoveryPage } from './features/discovery/DiscoveryPage.tsx';
 import { IssueDetailPage } from './features/discovery/IssueDetailPage.tsx';
+import { contentLang } from './features/discovery/IssueDetailPage.tsx';
 import { Layout } from './features/discovery/Layout.tsx';
 import { CaseTimeline } from './features/reader/CaseTimeline.tsx';
 import { ComplaintBox } from './features/reader/ComplaintBox.tsx';
+import {
+  MissingQuestions,
+  oneTapQuestions,
+} from './features/reader/MissingQuestions.tsx';
 import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
 import { useI18n } from './i18n/I18nProvider.tsx';
@@ -138,14 +143,34 @@ export function App({ issues = ISSUES }: AppProps) {
     );
   } else if (plan && answers) {
     const timeline = buildTimeline(view.issue, answers, todayLocal());
+    const missing =
+      plan.plan.applicability === 'needs-more-information'
+        ? oneTapQuestions(view.issue.questions, answers)
+        : [];
+    // The letter states facts the tenant hasn't confirmed until these are answered.
+    const ready = missing.length === 0;
     page = (
       <ActionPlanPage
         key={issue.id}
         timeline={
-          timeline && <CaseTimeline timeline={timeline} today={todayLocal()} />
+          <>
+            {timeline && (
+              <CaseTimeline timeline={timeline} today={todayLocal()} />
+            )}
+            <MissingQuestions
+              questions={missing}
+              lang={contentLang(view.status)}
+              onAnswer={(id, value) =>
+                setAnswersByIssue((prev) => ({
+                  ...prev,
+                  [issue.id]: { ...prev[issue.id], [id]: value },
+                }))
+              }
+            />
+          </>
         }
         issue={view.issue}
-        plan={plan.plan}
+        plan={ready ? plan.plan : { ...plan.plan, letter: undefined }}
         letterTranslation={plan.translatedLetter}
         contentStatus={view.status}
         onBack={() => navigate({ name: 'intake', id: issue.id })}
