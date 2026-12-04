@@ -1,4 +1,9 @@
 // Owned by the app workstream (Task E).
 
-export { generateActionPlan } from './generateActionPlan.ts';
+export {
+  generateActionPlan,
+  missingInfoExplanation,
+  NO_MATCH_EXPLANATION,
+  URGENT_EXPLANATION,
+} from './generateActionPlan.ts';
 export { renderTemplate } from './renderTemplate.ts';

@@ -1,34 +1,35 @@
 import { useRef, useState } from 'react';
 import type { ActionPlan, Applicability, TenantIssue } from '@ratl/shared';
+import { useI18n } from '../../i18n/I18nProvider.tsx';
+import type { ContentStatus } from '../../i18n/localizeIssue.ts';
+import type { Messages } from '../../i18n/messages/en.ts';
 import { disclaimerText, latestCheckedOn } from '../../lib/disclaimer.ts';
-import { ResourceList } from '../discovery/IssueDetailPage.tsx';
+import {
+  contentLang,
+  ResourceList,
+  SourceList,
+} from '../discovery/IssueDetailPage.tsx';
+import { ContentNotice } from '../discovery/Layout.tsx';
 import { copyText } from './copy.ts';
 import './resolution.css';
 
 export interface ActionPlanPageProps {
   issue: TenantIssue;
+  /** Plan text in the reader's language; `plan.letter` is always English. */
   plan: ActionPlan;
   onBack: () => void;
   onRestart: () => void;
+  /** Read-only translated copy of the letter, when one exists. */
+  letterTranslation?: string;
+  /** Whether the issue text is translated; defaults to the English source. */
+  contentStatus?: ContentStatus;
 }
 
-const APPLICABILITY: Record<Applicability, { label: string; tone: string }> = {
-  'potentially-applicable': {
-    label: 'This protection may apply to you',
-    tone: 'positive',
-  },
-  'exception-identified': {
-    label: 'An exception may apply',
-    tone: 'caution',
-  },
-  'needs-more-information': {
-    label: 'We need more information',
-    tone: 'neutral',
-  },
-  'seek-legal-help': {
-    label: 'Get legal help now',
-    tone: 'urgent',
-  },
+const TONE: Record<Applicability, string> = {
+  'potentially-applicable': 'positive',
+  'exception-identified': 'caution',
+  'needs-more-information': 'neutral',
+  'seek-legal-help': 'urgent',
 };
 
 type CopyStatus = 'idle' | 'copied' | 'failed';
@@ -38,13 +39,16 @@ export function ActionPlanPage({
   plan,
   onBack,
   onRestart,
+  letterTranslation,
+  contentStatus = 'source',
 }: ActionPlanPageProps) {
+  const { t, locale } = useI18n();
+  const lang = contentLang(contentStatus);
   const [letter, setLetter] = useState(plan.letter ?? '');
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [letterStatus, setLetterStatus] = useState<CopyStatus>('idle');
   const [planStatus, setPlanStatus] = useState<CopyStatus>('idle');
   const letterRef = useRef<HTMLTextAreaElement>(null);
-  const status = APPLICABILITY[plan.applicability];
 
   const copyLetter = async () => {
     const ok = await copyText(letter);
@@ -53,7 +57,7 @@ export function ActionPlanPage({
   };
 
   const copyPlan = async () => {
-    const ok = await copyText(planAsText(issue, plan, letter));
+    const ok = await copyText(planAsText(t, issue, plan, letter));
     setPlanStatus(ok ? 'copied' : 'failed');
   };
 
@@ -68,14 +72,17 @@ export function ActionPlanPage({
   return (
     <article className="plan">
       <button type="button" className="link-button" onClick={onBack}>
-        ← Edit answers
+        {t.plan.back}
       </button>
-      <h1 className="page-title">Your action plan</h1>
-      <p className="lede">{issue.title}</p>
+      <h1 className="page-title">{t.plan.title}</h1>
+      <p className="lede" lang={lang}>
+        {issue.title}
+      </p>
+      <ContentNotice status={contentStatus} />
 
-      <section className={`status status-${status.tone}`}>
-        <h2>{status.label}</h2>
-        <ul>
+      <section className={`status status-${TONE[plan.applicability]}`}>
+        <h2>{t.plan.applicability[plan.applicability]}</h2>
+        <ul lang={lang}>
           {plan.explanation.map((e) => (
             <li key={e}>{e}</li>
           ))}
@@ -84,8 +91,8 @@ export function ActionPlanPage({
 
       {plan.steps.length > 0 && (
         <section>
-          <h2 className="section-title">Next steps</h2>
-          <ol className="steps">
+          <h2 className="section-title">{t.plan.stepsTitle}</h2>
+          <ol className="steps" lang={lang}>
             {plan.steps.map((step) => (
               <li key={step.title}>
                 <strong>{step.title}</strong>
@@ -98,8 +105,8 @@ export function ActionPlanPage({
 
       {plan.evidenceChecklist.length > 0 && (
         <section>
-          <h2 className="section-title">Evidence to collect</h2>
-          <ul className="checklist">
+          <h2 className="section-title">{t.plan.evidenceTitle}</h2>
+          <ul className="checklist" lang={lang}>
             {plan.evidenceChecklist.map((item) => (
               <li key={item}>
                 <label>
@@ -118,22 +125,23 @@ export function ActionPlanPage({
 
       {plan.letter !== undefined && (
         <section className="letter">
-          <h2 className="section-title">Your letter</h2>
+          <h2 className="section-title">{t.plan.letterTitle}</h2>
           <p className="disclaimer">
-            {disclaimerText(latestCheckedOn(plan.sources))}
+            {disclaimerText(t, latestCheckedOn(plan.sources))}
           </p>
-          <p className="help">
-            Edit anything in [brackets] before sending. Your changes aren't
-            saved.
-          </p>
+          {locale !== 'en' && (
+            <p className="help">{t.plan.letterEnglishNote}</p>
+          )}
+          <p className="help">{t.plan.letterHelp}</p>
           <label htmlFor="letter" className="visually-hidden">
-            Letter to your landlord
+            {t.plan.letterLabel}
           </label>
           <textarea
             id="letter"
             ref={letterRef}
             value={letter}
             rows={14}
+            lang="en"
             onChange={(e) => {
               setLetter(e.target.value);
               setLetterStatus('idle');
@@ -145,80 +153,79 @@ export function ActionPlanPage({
               className="button button-primary"
               onClick={copyLetter}
             >
-              Copy letter
+              {t.plan.copyLetter}
             </button>
             <span className="copy-status" role="status">
-              {letterStatus === 'copied' && 'Copied.'}
-              {letterStatus === 'failed' &&
-                'Couldn’t copy automatically. The letter is selected: press Ctrl+C (Cmd+C on Mac).'}
+              {letterStatus === 'copied' && t.plan.copied}
+              {letterStatus === 'failed' && t.plan.copyLetterFailed}
             </span>
           </div>
+
+          {letterTranslation !== undefined && (
+            <div className="letter-translation">
+              <h3>{t.plan.translationTitle}</h3>
+              <p className="help">{t.plan.translationNote}</p>
+              <pre>{letterTranslation}</pre>
+            </div>
+          )}
         </section>
       )}
 
       <section>
-        <h2 className="section-title">Where to get help</h2>
+        <h2 className="section-title">{t.plan.helpTitle}</h2>
         <ResourceList resources={plan.escalationResources} />
       </section>
 
       <section>
-        <h2 className="section-title">The law</h2>
-        <ul className="sources">
-          {plan.sources.map((s) => (
-            <li key={s.id}>
-              <a href={s.url} target="_blank" rel="noreferrer">
-                {s.citation}
-              </a>{' '}
-              — {s.title} <span className="muted">(checked {s.checkedOn})</span>
-            </li>
-          ))}
-        </ul>
+        <h2 className="section-title">{t.plan.lawTitle}</h2>
+        <SourceList sources={plan.sources} />
       </section>
 
       <div className="actions">
         <button type="button" className="button" onClick={copyPlan}>
-          Copy action plan
+          {t.plan.copyPlan}
         </button>
         <button type="button" className="button" onClick={onBack}>
-          Edit answers
+          {t.plan.editAnswers}
         </button>
         <button type="button" className="button" onClick={onRestart}>
-          Start over
+          {t.plan.startOver}
         </button>
         <span className="copy-status" role="status">
-          {planStatus === 'copied' && 'Action plan copied.'}
-          {planStatus === 'failed' &&
-            'Couldn’t copy automatically. Select the text on this page and copy it.'}
+          {planStatus === 'copied' && t.plan.planCopied}
+          {planStatus === 'failed' && t.plan.copyPlanFailed}
         </span>
       </div>
     </article>
   );
 }
 
+/** Plain-text version of the plan in the reader's language; letter in English. */
 export function planAsText(
+  t: Messages,
   issue: TenantIssue,
   plan: ActionPlan,
   letter: string,
 ): string {
   const lines = [
-    `ACTION PLAN: ${issue.title}`,
+    t.plan.textHeading(issue.title),
     '',
-    APPLICABILITY[plan.applicability].label,
+    t.plan.applicability[plan.applicability],
     ...plan.explanation.map((e) => `- ${e}`),
     '',
-    'NEXT STEPS',
+    t.plan.textSteps,
     ...plan.steps.map((s, i) => `${i + 1}. ${s.title}: ${s.description}`),
     '',
-    'EVIDENCE TO COLLECT',
+    t.plan.textEvidence,
     ...plan.evidenceChecklist.map((e) => `- ${e}`),
     '',
-    'WHERE TO GET HELP',
+    t.plan.textHelp,
     ...plan.escalationResources.map((r) => `- ${r.title}: ${r.url}`),
     '',
-    'SOURCES',
+    t.plan.textSources,
     ...plan.sources.map((s) => `- ${s.citation}: ${s.url}`),
   ];
-  if (plan.letter !== undefined) lines.push('', 'LETTER', letter);
-  lines.push('', disclaimerText(latestCheckedOn(plan.sources)));
+  if (plan.letter !== undefined) lines.push('', t.plan.textLetter, letter);
+  lines.push('', disclaimerText(t, latestCheckedOn(plan.sources)));
   return lines.join('\n');
 }

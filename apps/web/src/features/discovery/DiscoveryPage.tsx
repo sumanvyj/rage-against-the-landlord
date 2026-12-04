@@ -1,11 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Category, TenantIssue } from '@ratl/shared';
-import {
-  CATEGORIES,
-  CATEGORY_INFO,
-  JURISDICTION_LABEL,
-  searchIssues,
-} from './categories.ts';
+import { useI18n } from '../../i18n/I18nProvider.tsx';
+import { CATEGORIES, CATEGORY_ICONS, searchIssues } from './categories.ts';
 
 export interface DiscoveryPageProps {
   issues: TenantIssue[];
@@ -13,6 +9,7 @@ export interface DiscoveryPageProps {
 }
 
 export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
+  const { t } = useI18n();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
 
@@ -38,23 +35,23 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
     <div className="discovery">
       <section className="hero">
         <h1 className="hero-title">
-          Know your rights.
+          {t.discovery.heroLine1}
           <br />
-          <span className="accent">Make them count.</span>
+          <span className="accent">{t.discovery.heroLine2}</span>
         </h1>
-        <p className="hero-tagline">Your landlord has lawyers. You have us.</p>
+        <p className="hero-tagline">{t.discovery.tagline}</p>
         <label className="search">
-          <span className="search-label">What's your landlord doing?</span>
+          <span className="search-label">{t.discovery.searchLabel}</span>
           <input
             type="search"
             value={query}
-            placeholder="e.g. kept my deposit, took away parking"
+            placeholder={t.discovery.searchPlaceholder}
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
       </section>
 
-      <section aria-label="Categories" className="categories">
+      <section aria-label={t.discovery.categoriesLabel} className="categories">
         {CATEGORIES.filter((c) => counts.has(c)).map((c) => (
           <button
             key={c}
@@ -64,11 +61,11 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
             onClick={() => setCategory(category === c ? null : c)}
           >
             <span className="category-icon" aria-hidden="true">
-              {CATEGORY_INFO[c].icon}
+              {CATEGORY_ICONS[c]}
             </span>
-            <span className="category-label">{CATEGORY_INFO[c].label}</span>
+            <span className="category-label">{t.categories[c]}</span>
             <span className="category-count">
-              {counts.get(c)} {counts.get(c) === 1 ? 'issue' : 'issues'}
+              {t.discovery.issueCount(counts.get(c) ?? 0)}
             </span>
           </button>
         ))}
@@ -76,18 +73,20 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
 
       {!filtering && featured.length > 0 && (
         <section className="featured">
-          <h2 className="section-title">Rights you might not know you have</h2>
+          <h2 className="section-title">{t.discovery.featuredTitle}</h2>
           <IssueList issues={featured} onSelectIssue={onSelectIssue} />
         </section>
       )}
 
       <section className="results">
         <h2 className="section-title">
-          {filtering ? `${results.length} matching issues` : 'All issues'}
+          {filtering
+            ? t.discovery.matchingTitle(results.length)
+            : t.discovery.allTitle}
         </h2>
         {results.length === 0 ? (
           <div className="empty">
-            <p>Nothing matches that yet.</p>
+            <p>{t.discovery.empty}</p>
             <button
               type="button"
               className="button"
@@ -96,7 +95,7 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
                 setCategory(null);
               }}
             >
-              Clear search
+              {t.discovery.clearSearch}
             </button>
           </div>
         ) : (
@@ -114,6 +113,7 @@ function IssueList({
   issues: TenantIssue[];
   onSelectIssue: (id: string) => void;
 }) {
+  const { t } = useI18n();
   return (
     <ul className="issue-list">
       {issues.map((issue) => (
@@ -125,10 +125,12 @@ function IssueList({
           >
             <span className="issue-meta">
               <span className={`badge badge-${issue.jurisdiction}`}>
-                {JURISDICTION_LABEL[issue.jurisdiction]}
+                {t.jurisdiction[issue.jurisdiction]}
               </span>
               {issue.workflow === 'urgent' && (
-                <span className="badge badge-urgent">Urgent</span>
+                <span className="badge badge-urgent">
+                  {t.discovery.urgentBadge}
+                </span>
               )}
             </span>
             <span className="issue-title">{issue.title}</span>

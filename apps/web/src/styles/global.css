@@ -23,7 +23,7 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 400;
+  font-weight: var(--display-weight);
   letter-spacing: 0.01em;
   line-height: 1.05;
   margin: 0 0 var(--space-3);
@@ -251,4 +251,10 @@ section {
   border-left: 6px solid var(--color-accent);
   background: #fff;
   font-size: 0.95rem;
+}
+
+.notice-warning {
+  border-left-color: var(--color-highlight);
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
