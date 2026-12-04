@@ -1,0 +1,144 @@
+/* Questionnaire */
+
+.intake {
+  max-width: 640px;
+}
+
+.field {
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  border: none;
+}
+
+.field > label,
+.field > legend {
+  display: block;
+  margin-bottom: var(--space-1);
+  padding: 0;
+  font-weight: 700;
+}
+
+.field input[type='text'],
+.field input[type='number'],
+.field input[type='date'],
+.field select {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.field.has-error input,
+.field.has-error select {
+  border-color: var(--color-accent);
+}
+
+.required {
+  color: var(--color-muted);
+  font-weight: 400;
+}
+
+.help {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+  font-size: 0.95rem;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid var(--color-ink);
+  background: #fff;
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  background: var(--color-highlight);
+}
+
+.choice input {
+  accent-color: var(--color-accent);
+}
+
+.field-error,
+.form-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+/* Action plan */
+
+.status {
+  padding: var(--space-4);
+  border: var(--border);
+  box-shadow: var(--shadow);
+}
+
+.status h2 {
+  font-size: 2rem;
+}
+
+.status ul {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.status-positive {
+  background: var(--color-highlight);
+}
+
+.status-caution,
+.status-neutral {
+  background: #fff;
+}
+
+.status-urgent {
+  background: var(--color-accent);
+  color: var(--color-paper);
+}
+
+.checklist {
+  padding: 0;
+  list-style: none;
+}
+
+.checklist label {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  cursor: pointer;
+}
+
+.checklist input {
+  accent-color: var(--color-accent);
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.25em;
+}
+
+.letter textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.copy-status {
+  font-weight: 700;
+}

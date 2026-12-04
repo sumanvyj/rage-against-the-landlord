@@ -688,7 +688,7 @@ Configure GitHub Pages deployment via GitHub Actions.
 Requirements:
 
 - Trigger on pushes to main and manual workflow dispatch.
-- Use `actions/setup-node` with `node-version: 22` (Vite 8 needs Node `^20.19.0 || >=22.12.0`) and `pnpm/action-setup`, which reads `packageManager: pnpm@8.8.0`. Do not upgrade pnpm, and do not let CI rewrite the lockfile.
+- Use `actions/setup-node` with `node-version-file: .node-version` (Node 26) and `pnpm/action-setup`, which reads `packageManager` (pnpm 12). Do not change these pins in a feature branch, and do not let CI rewrite the lockfile.
 - Use pnpm install --frozen-lockfile.
 - Build the web application through the existing monorepo commands.
 - Upload apps/web/dist as the Pages artifact.
