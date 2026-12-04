@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   buildTimeline,
   fixtureIssues,
@@ -14,6 +14,9 @@ import { CaseTimeline } from './features/reader/CaseTimeline.tsx';
 import { ComplaintBox } from './features/reader/ComplaintBox.tsx';
 import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
+import { SavedBar } from './features/saved/SavedBar.tsx';
+import { SavedCases } from './features/saved/SavedCases.tsx';
+import { useSaved, type Saved } from './features/saved/useSaved.ts';
 import {
   hrefFor,
   navigate,
@@ -36,12 +39,14 @@ export interface AppProps {
 
 export function App({ issues = ISSUES }: AppProps) {
   const route = useRoute();
-  // Answers live only in memory, keyed by issue id. Never persisted.
-  const [answersByIssue, setAnswersByIssue] = useState<Record<string, Answers>>(
-    {},
-  );
-
-  const [fromLetter, setFromLetter] = useState<Record<string, string[]>>({});
+  // Kept on the tenant's device only. See useSaved.
+  const store = useSaved();
+  const { answers: answersByIssue, fromLetter, complaint } = store.saved;
+  type Change<T> = (prev: T) => T;
+  const setAnswersByIssue = (change: Change<Saved['answers']>) =>
+    store.setPart('answers', change);
+  const setFromLetter = (change: Change<Saved['fromLetter']>) =>
+    store.setPart('fromLetter', change);
 
   const issue =
     'id' in route ? issues.find((i) => i.id === route.id) : undefined;
@@ -71,15 +76,29 @@ export function App({ issues = ISSUES }: AppProps) {
         issues={issues}
         onSelectIssue={(id) => navigate({ name: 'issue', id })}
         start={
-          <ComplaintBox
-            issues={issues}
-            onChoose={({ id, workflow }, found) => {
-              if (workflow !== 'guided') return navigate({ name: 'issue', id });
-              setAnswersByIssue((prev) => ({ ...prev, [id]: found }));
-              setFromLetter((prev) => ({ ...prev, [id]: Object.keys(found) }));
-              navigate({ name: 'plan', id });
-            }}
-          />
+          <>
+            <SavedCases
+              issues={issues}
+              answers={answersByIssue}
+              today={todayLocal()}
+            />
+            <ComplaintBox
+              issues={issues}
+              text={complaint}
+              setText={(change) => store.setPart('complaint', change)}
+              onChoose={({ id, workflow }, found) => {
+                if (workflow !== 'guided')
+                  return navigate({ name: 'issue', id });
+                setAnswersByIssue((prev) => ({ ...prev, [id]: found }));
+                setFromLetter((prev) => ({
+                  ...prev,
+                  [id]: Object.keys(found),
+                }));
+                navigate({ name: 'plan', id });
+              }}
+            />
+            <SavedBar store={store} />
+          </>
         }
       />
     );
@@ -100,6 +119,12 @@ export function App({ issues = ISSUES }: AppProps) {
         initialAnswers={answers ?? {}}
         initialFromLetter={fromLetter[issue.id]}
         onBack={() => navigate({ name: 'issue', id: issue.id })}
+        onChange={(next, letter) => {
+          // Until something is answered there is no case to keep.
+          if (!answers && Object.keys(next).length === 0) return;
+          setAnswersByIssue((prev) => ({ ...prev, [issue.id]: next }));
+          setFromLetter((prev) => ({ ...prev, [issue.id]: letter }));
+        }}
         onSubmit={(next) => {
           setAnswersByIssue((prev) => ({ ...prev, [issue.id]: next }));
           navigate({ name: 'plan', id: issue.id });
@@ -124,7 +149,9 @@ export function App({ issues = ISSUES }: AppProps) {
             return next;
           });
           setFromLetter((prev) => ({ ...prev, [issue.id]: [] }));
-          navigate({ name: 'home' });
+          store.setPart('complaint', () => '');
+          // Replace: the plan must not redirect to its questions first.
+          navigate({ name: 'home' }, { replace: true });
         }}
       />
     );
@@ -132,12 +159,17 @@ export function App({ issues = ISSUES }: AppProps) {
     page = null;
   }
 
-  return <Layout>{page}</Layout>;
+  return (
+    <Layout>
+      {page}
+      {route.name !== 'home' && <SavedBar store={store} />}
+    </Layout>
+  );
 }
 
 /**
  * Intake and plan routes exist only for guided issues, and a plan needs
- * answers (they're lost on refresh), so send the user back a step.
+ * answers, so send the user back a step.
  */
 function redirectFor(
   route: Route,

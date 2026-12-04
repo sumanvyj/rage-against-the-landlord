@@ -4,6 +4,18 @@ import './reader.css';
 
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
+export function deadlineText({
+  daysLate,
+  confirmed,
+}: Pick<Timeline, 'daysLate' | 'confirmed'>): string {
+  if (daysLate > 0)
+    return confirmed
+      ? `Your landlord is ${days(daysLate)} late.`
+      : `The deadline passed ${days(daysLate)} ago.`;
+  if (daysLate === 0) return "Today is your landlord's deadline.";
+  return `Your landlord has ${days(-daysLate)} left.`;
+}
+
 export function CaseTimeline({
   timeline: { daysLate, confirmed, events },
   today,
@@ -13,15 +25,7 @@ export function CaseTimeline({
 }) {
   return (
     <section className="timeline">
-      <h2>
-        {daysLate > 0
-          ? confirmed
-            ? `Your landlord is ${days(daysLate)} late.`
-            : `The deadline passed ${days(daysLate)} ago.`
-          : daysLate === 0
-            ? "Today is your landlord's deadline."
-            : `Your landlord has ${days(-daysLate)} left.`}
-      </h2>
+      <h2>{deadlineText({ daysLate, confirmed })}</h2>
       <ol>
         {[...events, { date: today, label: 'Today' }]
           .sort((a, b) => a.date.localeCompare(b.date))

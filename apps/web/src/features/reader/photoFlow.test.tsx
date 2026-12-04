@@ -9,6 +9,7 @@ vi.mock('./readPhoto.ts', () => ({
 }));
 
 beforeEach(() => {
+  sessionStorage.clear();
   window.location.hash = '#/';
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });

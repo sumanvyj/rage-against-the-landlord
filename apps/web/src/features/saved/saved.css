@@ -1,0 +1,23 @@
+.saved-bar {
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  border: var(--border);
+  background: #fff;
+}
+
+.saved-bar p {
+  margin: 0 0 var(--space-3);
+}
+
+.saved-bar .actions,
+.saved-cases .actions {
+  margin: 0;
+}
+
+.saved-message:empty {
+  display: none;
+}
+
+.saved-cases p {
+  margin: 0 0 var(--space-3);
+}

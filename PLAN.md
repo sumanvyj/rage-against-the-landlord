@@ -23,7 +23,7 @@ Tagline: **Your landlord has lawyers. You have us.**
 - Preserve SESH_SESSION_PORT behavior.
 - Prefer native React and CSS over introducing dependencies.
 - Optimize for a compelling demo, not production completeness.
-- Tenant data: answers live only in React state. Never write them to localStorage or sessionStorage, never encode them in the URL hash or query string, and send no analytics or third-party requests. Refreshing the page clears all data; say so on the intake page.
+- Tenant data: answers stay on the tenant's device. A refresh keeps them in the tab (sessionStorage); they go in localStorage only after the tenant taps "Save on this device". Never encode them in the URL hash or query string, and send no analytics or third-party requests. Say on the page where answers are kept, and let the tenant delete them.
 - Code conventions: relative imports use explicit `.ts`/`.tsx` extensions; type-only imports use `import type` (verbatimModuleSyntax); components use named exports.
 - Code in `packages/shared` (catalog and engine) must not touch `window` or `document`; it has no DOM types.
 - Fonts: system font stacks only (e.g. `Impact, 'Arial Narrow Bold', 'Helvetica Neue Condensed', sans-serif` for headings). Icons: inline SVG or Unicode glyphs in a `Record<Category, …>`. No font or icon packages, no Google Fonts.
@@ -567,7 +567,7 @@ Implement two reusable components that work for any guided issue in the catalog.
 - Preserve existing answers when returning from results.
 - Show an explicit "Not sure" option for questions with `allowUnsure`; store it as `'unsure'`.
 - Empty text or number inputs mean unanswered: delete the key, never store `''` or `NaN`.
-- Note that answers are not saved and a refresh clears them.
+- Note that answers stay on the device and can be deleted.
 - Provide back and generate-action-plan controls.
 
 ### ActionPlanPage
@@ -808,7 +808,7 @@ Also test whichever exceptions Task B verified in Chapter 49 (the plan assumes a
 - Confirm all root-level checks pass.
 - Verify hash deep links and page refreshes on the deployed site.
 - Confirm the disclaimer (built in Tasks C and D) appears in the footer and above every letter.
-- Confirm no answers are stored in localStorage, sessionStorage or the URL.
+- Confirm answers reach localStorage only after "Save on this device", never the URL, and that deleting clears both stores.
 
 ## Definition of done
 

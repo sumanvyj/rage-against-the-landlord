@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   UNSURE,
   type Answer,
@@ -17,6 +17,8 @@ export interface IntakePageProps {
   /** Question ids already answered by the tenant's letter. */
   initialFromLetter?: string[];
   onBack: () => void;
+  /** Called as the tenant types, so a refresh loses nothing. */
+  onChange?: (answers: Answers, fromLetter: string[]) => void;
   onSubmit: (answers: Answers) => void;
 }
 
@@ -25,11 +27,17 @@ export function IntakePage({
   initialAnswers,
   initialFromLetter = [],
   onBack,
+  onChange,
   onSubmit,
 }: IntakePageProps) {
   const [answers, setAnswers] = useState<Answers>(initialAnswers);
   const [fromLetter, setFromLetter] = useState(initialFromLetter);
   const [showErrors, setShowErrors] = useState(false);
+
+  useEffect(() => {
+    onChange?.(answers, fromLetter);
+    // Only the tenant's own changes matter, not a new callback.
+  }, [answers, fromLetter]);
 
   const setAnswer = (id: string, value: Answer | undefined) =>
     setAnswers((prev) => {
@@ -77,8 +85,8 @@ export function IntakePage({
       <h1 className="page-title">Build your case.</h1>
       <p className="lede">{issue.title}</p>
       <p className="notice">
-        Your answers stay in this browser tab. They are never saved or sent
-        anywhere, and refreshing the page clears them.
+        Your answers stay on this device and are never sent anywhere. You can
+        delete them at the bottom of this page.
       </p>
 
       {letterQuestions.length === 0 ? (

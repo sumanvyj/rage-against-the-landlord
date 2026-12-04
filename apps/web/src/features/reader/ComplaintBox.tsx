@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Answers, TenantIssue } from '@ratl/shared';
 import { CATEGORY_INFO } from '../discovery/categories.ts';
 import { findAnswers } from './findAnswers.ts';
@@ -7,12 +6,18 @@ import { sortComplaint } from './sortComplaint.ts';
 
 export interface ComplaintBoxProps {
   issues: TenantIssue[];
+  text: string;
+  setText: (change: (prev: string) => string) => void;
   onChoose: (issue: TenantIssue, answers: Answers) => void;
 }
 
 /** Say it all in one go; it's sorted by problem as you type. */
-export function ComplaintBox({ issues, onChoose }: ComplaintBoxProps) {
-  const [text, setText] = useState('');
+export function ComplaintBox({
+  issues,
+  text,
+  setText,
+  onChoose,
+}: ComplaintBoxProps) {
   const sorted = sortComplaint(text, issues);
 
   const choose = (issue: TenantIssue) =>
@@ -33,7 +38,7 @@ export function ComplaintBox({ issues, onChoose }: ComplaintBoxProps) {
         rows={5}
         value={text}
         placeholder="Just tell us everything. I moved out October 15 and they still have my $2,400 deposit. There was mold too."
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => setText(() => e.target.value)}
       />
       <PhotoButton
         label="Add a photo of a letter"

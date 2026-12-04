@@ -17,6 +17,7 @@ const go = (hash: string) =>
   });
 
 beforeEach(() => {
+  sessionStorage.clear();
   window.location.hash = '#/';
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });
