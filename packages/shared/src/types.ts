@@ -1,0 +1,145 @@
+// Shared contract between the legal catalog (data) and the app (UI + engine).
+// Change only by agreement between both workstreams; see PLAN.md.
+
+export type Category =
+  | 'deposits'
+  | 'rent'
+  | 'repairs'
+  | 'housing-services'
+  | 'privacy'
+  | 'harassment';
+
+export type Jurisdiction = 'SF' | 'CA';
+
+/** Date answers are ISO 'YYYY-MM-DD' strings. 'unsure' means unanswered. */
+export type Answer = string | number | boolean;
+export type Answers = Record<string, Answer>;
+
+export const UNSURE = 'unsure';
+
+export interface LegalSource {
+  id: string;
+  title: string;
+  citation: string;
+  url: string;
+  jurisdiction: Jurisdiction;
+  /** 'YYYY-MM-DD' */
+  checkedOn: string;
+  verifiedBy: 'human' | 'ai-only';
+  /** Short verbatim excerpt from the source supporting the claim. */
+  quote: string;
+}
+
+export interface QuestionOption {
+  label: string;
+  value: string;
+}
+
+export interface Question {
+  id: string;
+  label: string;
+  helpText?: string;
+  type: 'text' | 'number' | 'date' | 'boolean' | 'select';
+  options?: QuestionOption[];
+  required?: boolean;
+  allowUnsure?: boolean;
+  affectsEligibility?: boolean;
+}
+
+export type ConditionOperator =
+  | 'eq'
+  | 'neq'
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'answered'
+  | 'unanswered'
+  | 'daysSinceGt'
+  | 'daysSinceLte';
+
+export interface Condition {
+  questionId: string;
+  operator: ConditionOperator;
+  /** For daysSince*: a number of days. Unused for answered/unanswered. */
+  value?: Answer;
+}
+
+export interface EligibilityRule {
+  /** All must hold. */
+  conditions: Condition[];
+  outcome: 'possible' | 'exception' | 'uncertain';
+  explanation: string;
+}
+
+export interface ActionStep {
+  title: string;
+  description: string;
+  sourceIds: string[];
+  /** All must hold for the step to be included. */
+  when?: Condition[];
+}
+
+export interface Resource {
+  title: string;
+  description: string;
+  url: string;
+}
+
+export type Workflow = 'guided' | 'information' | 'urgent';
+
+export interface TenantIssue {
+  id: string;
+  category: Category;
+  jurisdiction: Jurisdiction;
+  title: string;
+  shortDescription: string;
+  summary: string;
+  keywords: string[];
+
+  workflow: Workflow;
+
+  eligibility: string[];
+  exceptions: string[];
+  sources: LegalSource[];
+
+  questions: Question[];
+  eligibilityRules: EligibilityRule[];
+  actionSteps: ActionStep[];
+  evidenceChecklist: string[];
+
+  /** Uses {{questionId}} placeholders; {{today}} is reserved. */
+  letterTemplate?: string;
+  escalationResources: Resource[];
+}
+
+export type Applicability =
+  | 'potentially-applicable'
+  | 'exception-identified'
+  | 'needs-more-information'
+  | 'seek-legal-help';
+
+export interface ActionPlan {
+  applicability: Applicability;
+
+  explanation: string[];
+  steps: ActionStep[];
+  evidenceChecklist: string[];
+  letter?: string;
+  escalationResources: Resource[];
+  sources: LegalSource[];
+}
+
+export type GenerateActionPlan = (
+  issue: TenantIssue,
+  answers: Answers,
+  /** 'YYYY-MM-DD', local calendar date */
+  today: string,
+) => ActionPlan;
+
+export type RenderTemplate = (
+  template: string,
+  answers: Answers,
+  questions: Question[],
+  today: string,
+) => string;
