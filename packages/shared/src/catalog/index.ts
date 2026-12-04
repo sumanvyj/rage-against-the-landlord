@@ -6,6 +6,7 @@ import { commonProblemIssues } from './common-problems.ts';
 import { depositIssues } from './deposits.ts';
 import { entryLockoutIssues } from './entry-lockout.ts';
 import { harassmentIssues } from './harassment.ts';
+import { withHomepageTranslations } from './homepage-translations.ts';
 import { housingServicesIssues } from './housingServices.ts';
 import { rentIssues } from './rent.ts';
 import { repairsIssues } from './repairs.ts';
@@ -20,4 +21,4 @@ export const tenantIssues: TenantIssue[] = [
   ...entryLockoutIssues,
   ...harassmentIssues,
   ...commonProblemIssues,
-];
+].map(withHomepageTranslations);
