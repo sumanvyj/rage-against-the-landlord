@@ -1,0 +1,46 @@
+.reader {
+  border: var(--border);
+  box-shadow: var(--shadow);
+  padding: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.reader h2,
+.reader p {
+  margin-block: 0 var(--space-2);
+}
+
+.reader-button {
+  display: inline-block;
+  cursor: pointer;
+}
+
+.reader-button[aria-disabled='true'] {
+  cursor: progress;
+}
+
+.reader-button:focus-within {
+  outline: var(--border-width) solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.reader-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.reader-message,
+.reader details {
+  margin-top: var(--space-3);
+}
+
+.reader mark {
+  background: var(--color-highlight);
+}
+
+.reader pre {
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+}

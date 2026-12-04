@@ -6,6 +6,7 @@ import {
   type Question,
   type TenantIssue,
 } from '@ratl/shared';
+import { PhotoReader } from '../reader/PhotoReader.tsx';
 import './resolution.css';
 
 export interface IntakePageProps {
@@ -57,6 +58,11 @@ export function IntakePage({
         Your answers stay in this browser tab. They are never saved or sent
         anywhere, and refreshing the page clears them.
       </p>
+
+      <PhotoReader
+        questions={issue.questions}
+        onFound={(found) => setAnswers((prev) => ({ ...found, ...prev }))}
+      />
 
       {issue.questions.map((q) => (
         <Field
