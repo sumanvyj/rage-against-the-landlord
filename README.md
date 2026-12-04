@@ -7,7 +7,7 @@ A tenant rights portal for San Francisco. It turns local and California tenant l
 **Live site:** https://sumanvyj.github.io/rage-against-the-landlord/
 
 > [!IMPORTANT]
-> For the hackathon demo, the site shows **draft** legal guides whose sources a person hasn't verified yet. They're labelled "Draft". To show only verified content, set `SHOW_DRAFTS` to `false` in [`apps/web/src/lib/catalog.ts`](apps/web/src/lib/catalog.ts).
+> For the hackathon demo, the site shows **draft** legal guides whose sources a person hasn't verified yet. Each of those guides and plans says so at the top. To show only verified content, set `SHOW_DRAFTS` to `false` in [`apps/web/src/lib/catalog.ts`](apps/web/src/lib/catalog.ts).
 
 > [!NOTE]
 > Rage Against the Landlord provides AI-assisted legal information, not legal advice or representation. Laws change; verify with the linked sources or a tenant counselor.
