@@ -148,12 +148,7 @@ export interface Question {
   id: string;
   label: string;
   helpText?: string;
-  type:
-    | 'text'
-    | 'number'
-    | 'date'
-    | 'boolean'
-    | 'select';
+  type: 'text' | 'number' | 'date' | 'boolean' | 'select';
   options?: {
     label: string;
     value: string;
