@@ -137,6 +137,9 @@ export const es: Messages = {
       `Necesitamos más información para saber si esta protección se aplica. Por favor, responda: ${labels.join('; ')}.`,
   },
   saved: {
+    ask: '¿Va a volver más tarde? Guarde su plan, salvo que comparta este dispositivo.',
+    notNow: 'Ahora no',
+    saved: 'Guardado en este dispositivo.',
     label: 'Sus respuestas guardadas',
     tab: 'Sus respuestas se conservan en esta pestaña, aunque actualice la página. Guárdelas para volver más tarde, pero no en un dispositivo compartido.',
     device:

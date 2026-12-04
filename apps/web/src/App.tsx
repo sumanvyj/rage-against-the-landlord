@@ -14,6 +14,7 @@ import { ComplaintBox } from './features/reader/ComplaintBox.tsx';
 import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
 import { SavedBar } from './features/saved/SavedBar.tsx';
+import { SavePrompt } from './features/saved/SavePrompt.tsx';
 import { SavedCases } from './features/saved/SavedCases.tsx';
 import { useSaved, type Saved } from './features/saved/useSaved.ts';
 import { useI18n } from './i18n/I18nProvider.tsx';
@@ -195,6 +196,7 @@ export function App({ issues = ISSUES }: AppProps) {
   return (
     <Layout>
       {page}
+      {plan && <SavePrompt store={store} />}
       {route.name !== 'home' && <SavedBar store={store} />}
     </Layout>
   );

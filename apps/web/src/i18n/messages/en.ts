@@ -134,6 +134,9 @@ export const en = {
       `We need more information to tell whether this protection applies. Please answer: ${labels.join('; ')}.`,
   },
   saved: {
+    ask: 'Coming back later? Save your plan, unless you share this device.',
+    notNow: 'Not now',
+    saved: 'Saved on this device.',
     label: 'Your saved answers',
     tab: 'Your answers are kept in this tab, even if you refresh. Save them to come back later, but not on a shared device.',
     device:

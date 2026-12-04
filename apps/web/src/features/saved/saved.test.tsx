@@ -92,3 +92,26 @@ it('ignores broken saved data', () => {
   render(<App issues={fixtureIssues} />);
   expect(box().value).toBe('');
 });
+
+it('offers to save once there is a plan, and only saves if asked', async () => {
+  sessionStorage.setItem(
+    KEY,
+    JSON.stringify({
+      complaint: '',
+      answers: { [fixtureGuidedIssue.id]: { moveOutDate: moveOut(10) } },
+      fromLetter: {},
+    }),
+  );
+  render(<App issues={fixtureIssues} />);
+  expect(screen.queryByText('Not now')).toBeNull();
+  await go(`#/issues/${fixtureGuidedIssue.id}/plan`);
+  fireEvent.click(screen.getByText('Not now'));
+  expect(screen.queryByText('Not now')).toBeNull();
+  expect(localStorage.getItem(KEY)).toBeNull();
+
+  await go('#/');
+  await go(`#/issues/${fixtureGuidedIssue.id}/plan`);
+  fireEvent.click(screen.getAllByText('Save on this device')[0]!);
+  expect(screen.getByText('Saved on this device.')).toBeVisible();
+  expect(localStorage.getItem(KEY)).not.toBeNull();
+});

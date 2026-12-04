@@ -136,6 +136,9 @@ export const fil: Messages = {
       `Kailangan namin ng karagdagang impormasyon para malaman kung naaangkop ang proteksyong ito. Pakisagot: ${labels.join('; ')}.`,
   },
   saved: {
+    ask: 'Babalik ba kayo? I-save ang inyong plano, maliban kung may kahati kayo sa device na ito.',
+    notNow: 'Hindi muna',
+    saved: 'Na-save sa device na ito.',
     label: 'Ang inyong mga naka-save na sagot',
     tab: 'Mananatili sa tab na ito ang inyong mga sagot, kahit i-refresh ninyo ang page. I-save ang mga ito para mabalikan, pero huwag sa device na ginagamit din ng iba.',
     device:

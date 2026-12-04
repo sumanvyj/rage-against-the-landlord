@@ -134,6 +134,9 @@ export const vi: Messages = {
       `Chúng tôi cần thêm thông tin để biết sự bảo vệ này có được áp dụng hay không. Vui lòng trả lời: ${labels.join('; ')}.`,
   },
   saved: {
+    ask: 'Quý vị sẽ quay lại sau? Hãy lưu kế hoạch, trừ khi dùng chung thiết bị này.',
+    notNow: 'Để sau',
+    saved: 'Đã lưu trên thiết bị này.',
     label: 'Câu trả lời đã lưu của quý vị',
     tab: 'Câu trả lời của quý vị được giữ trong thẻ này, kể cả khi tải lại trang. Hãy lưu lại để quay lại sau, nhưng đừng lưu trên thiết bị dùng chung.',
     device:
