@@ -17,11 +17,11 @@ export const es: Messages = {
   },
   content: {
     draft:
-      'Borrador: una persona todavía no ha verificado las fuentes de esta guía. Solo se muestra en desarrollo.',
+      'Borrador: una persona todavía no ha verificado las fuentes de esta guía. Confírmelo con las fuentes enlazadas antes de confiar en ella.',
     englishOnly:
       'Por ahora, esta información legal solo está disponible en inglés. Solo mostramos traducciones después de que una persona las haya revisado.',
     unreviewed:
-      'Traducción automática, todavía sin revisar. Solo se muestra en desarrollo; consulte la versión en inglés.',
+      'Traducción automática, todavía sin revisar. Consulte la versión en inglés.',
   },
   jurisdiction: {
     SF: 'Ley de San Francisco',

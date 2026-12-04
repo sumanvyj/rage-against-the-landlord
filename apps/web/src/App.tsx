@@ -12,7 +12,7 @@ import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
 import { useI18n } from './i18n/I18nProvider.tsx';
 import { localizeExplanation, localizeIssue } from './i18n/localizeIssue.ts';
-import { visibleIssues } from './lib/catalog.ts';
+import { SHOW_DRAFTS, visibleIssues } from './lib/catalog.ts';
 import {
   hrefFor,
   navigate,
@@ -21,12 +21,13 @@ import {
   type Route,
 } from './lib/routing.ts';
 
-// Production shows only issues whose sources a person has verified;
-// development also shows drafts, labelled as such.
-const ISSUES: TenantIssue[] = visibleIssues(tenantIssues, import.meta.env.DEV);
+// Drafts (unverified sources) are shown, labelled, in development and while
+// SHOW_DRAFTS is on; otherwise only issues a person has verified.
+const INCLUDE_DRAFTS = import.meta.env.DEV || SHOW_DRAFTS;
+const ISSUES: TenantIssue[] = visibleIssues(tenantIssues, INCLUDE_DRAFTS);
 
-// Unreviewed (AI-only) translations are shown in development only.
-const SHOW_UNREVIEWED = import.meta.env.DEV;
+// Unreviewed (AI-only) translations follow the same rule, with a warning.
+const SHOW_UNREVIEWED = INCLUDE_DRAFTS;
 
 export interface AppProps {
   issues?: TenantIssue[];

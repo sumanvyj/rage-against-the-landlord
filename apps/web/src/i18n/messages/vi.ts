@@ -18,11 +18,11 @@ export const vi: Messages = {
   },
   content: {
     draft:
-      'Bản nháp: nguồn tham khảo của hướng dẫn này chưa được người kiểm tra. Chỉ hiển thị trong môi trường phát triển.',
+      'Bản nháp: nguồn tham khảo của hướng dẫn này chưa được người kiểm tra. Hãy đối chiếu với các nguồn được liên kết trước khi dựa vào hướng dẫn này.',
     englishOnly:
       'Hiện tại, thông tin pháp lý này chỉ có bằng tiếng Anh. Chúng tôi chỉ hiển thị bản dịch sau khi đã có người xem xét.',
     unreviewed:
-      'Bản dịch máy, chưa được xem xét. Chỉ hiển thị trong môi trường phát triển; hãy đối chiếu với bản tiếng Anh.',
+      'Bản dịch máy, chưa được xem xét. Hãy đối chiếu với bản tiếng Anh.',
   },
   jurisdiction: {
     SF: 'Luật San Francisco',

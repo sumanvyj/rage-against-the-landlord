@@ -66,7 +66,7 @@ export function ContentNotice({
   return null;
 }
 
-/** Shown on draft issues (sources not yet human-verified; development only). */
+/** Shown on draft issues (sources not yet human-verified). */
 export function DraftNotice({ issue }: { issue: TenantIssue }) {
   const { t } = useI18n();
   if (isVerified(issue)) return null;

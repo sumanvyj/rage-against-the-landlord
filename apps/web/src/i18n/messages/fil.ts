@@ -18,11 +18,11 @@ export const fil: Messages = {
   },
   content: {
     draft:
-      'Draft: Hindi pa nasusuri ng isang tao ang mga sanggunian ng gabay na ito. Ipinapakita lamang sa development.',
+      'Draft: Hindi pa nasusuri ng isang tao ang mga sanggunian ng gabay na ito. Tingnan muna ang mga naka-link na sanggunian bago umasa rito.',
     englishOnly:
       'Sa ngayon, available lamang sa Ingles ang legal na impormasyong ito. Nagpapakita lamang kami ng mga pagsasalin pagkatapos itong suriin ng isang tao.',
     unreviewed:
-      'Awtomatikong pagsasalin ng makina, hindi pa nasusuri. Ipinapakita lamang sa development; tingnan ang bersyong Ingles.',
+      'Awtomatikong pagsasalin, hindi pa nasusuri. Tingnan ang bersyong Ingles.',
   },
   jurisdiction: {
     SF: 'Batas ng San Francisco',

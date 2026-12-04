@@ -17,11 +17,11 @@ export const en = {
   },
   content: {
     draft:
-      "Draft: a person hasn't checked this guide's sources yet. Shown in development only.",
+      "Draft: a person hasn't checked this guide's sources yet. Verify with the linked sources before relying on it.",
     englishOnly:
       'This legal information is only available in English for now. We show translations only after a person has reviewed them.',
     unreviewed:
-      'Machine translation, not yet reviewed. Shown in development only; check the English.',
+      'Machine translation, not yet reviewed. Check the English version.',
   },
   jurisdiction: {
     SF: 'San Francisco law',

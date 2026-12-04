@@ -6,8 +6,15 @@ export const isVerified = (issue: TenantIssue) =>
   issue.sources.every((s) => s.verifiedBy === 'human');
 
 /**
- * Production shows only verified issues. Development also shows drafts
- * (issues with any 'ai-only' source), marked as drafts in the UI.
+ * Only verified issues, unless drafts (issues with any 'ai-only' source) are
+ * included; drafts are marked as such in the UI.
  */
 export const visibleIssues = (issues: TenantIssue[], includeDrafts: boolean) =>
   includeDrafts ? issues : issues.filter(isVerified);
+
+/**
+ * Hackathon demo: show draft (unverified) issues and AI-only translations in
+ * production too, clearly labelled. Set to false to show only content a person
+ * has verified.
+ */
+export const SHOW_DRAFTS = true;
