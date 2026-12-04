@@ -1,4 +1,4 @@
-import type { Condition, TenantIssue } from './types.ts';
+import { LOCALES, type Condition, type TenantIssue } from './types.ts';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PLACEHOLDER = /\{\{\s*([\w-]+)\s*\}\}/g;
@@ -89,6 +89,64 @@ export function validateIssues(issues: TenantIssue[]): string[] {
     }
 
     if (issue.sources.length === 0) errors.push(`${at}: no sources`);
+
+    errors.push(...validateTranslations(issue, at, questionIds));
+  }
+
+  return errors;
+}
+
+function validateTranslations(
+  issue: TenantIssue,
+  at: string,
+  questionIds: Set<string>,
+): string[] {
+  const errors: string[] = [];
+  const known = new Set<string>(LOCALES);
+
+  for (const [locale, tr] of Object.entries(issue.translations ?? {})) {
+    const where = `${at} translation "${locale}"`;
+    if (!known.has(locale) || locale === 'en') {
+      errors.push(`${where}: unsupported locale`);
+      continue;
+    }
+    if (!tr) continue;
+
+    const tooLong = (
+      name: string,
+      translated: unknown[] | undefined,
+      english: unknown[],
+    ) => {
+      if (translated && translated.length > english.length)
+        errors.push(`${where}: ${name} has more entries than the English`);
+    };
+    tooLong('eligibility', tr.eligibility, issue.eligibility);
+    tooLong('exceptions', tr.exceptions, issue.exceptions);
+    tooLong('evidenceChecklist', tr.evidenceChecklist, issue.evidenceChecklist);
+    tooLong('ruleExplanations', tr.ruleExplanations, issue.eligibilityRules);
+    tooLong('actionSteps', tr.actionSteps, issue.actionSteps);
+
+    for (const [id, q] of Object.entries(tr.questions ?? {})) {
+      const question = issue.questions.find((x) => x.id === id);
+      if (!question) {
+        errors.push(`${where}: unknown question "${id}"`);
+        continue;
+      }
+      const values = new Set(question.options?.map((o) => o.value));
+      for (const value of Object.keys(q.options ?? {}))
+        if (!values.has(value))
+          errors.push(`${where}: question "${id}" has no option "${value}"`);
+    }
+
+    if (tr.letterTemplate !== undefined) {
+      if (!issue.letterTemplate)
+        errors.push(`${where}: letterTemplate but the issue has none`);
+      for (const [, token] of tr.letterTemplate.matchAll(PLACEHOLDER))
+        if (token !== 'today' && token && !questionIds.has(token))
+          errors.push(
+            `${where}: letter placeholder "{{${token}}}" has no question`,
+          );
+    }
   }
 
   return errors;

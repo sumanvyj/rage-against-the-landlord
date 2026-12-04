@@ -11,6 +11,14 @@ export type Category =
 
 export type Jurisdiction = 'SF' | 'CA';
 
+/**
+ * Languages the app supports: English plus San Francisco's required
+ * languages under its Language Access Ordinance.
+ */
+export const LOCALES = ['en', 'zh-Hant', 'es', 'fil', 'vi'] as const;
+export type Locale = (typeof LOCALES)[number];
+export type TranslatedLocale = Exclude<Locale, 'en'>;
+
 /** Date answers are ISO 'YYYY-MM-DD' strings. 'unsure' means unanswered. */
 export type Answer = string | number | boolean;
 export type Answers = Record<string, Answer>;
@@ -111,6 +119,43 @@ export interface TenantIssue {
   /** Uses {{questionId}} placeholders; {{today}} is reserved. */
   letterTemplate?: string;
   escalationResources: Resource[];
+
+  /**
+   * Optional translations layered over the English fields above. English is
+   * always the source of truth; rules and answers never change per language.
+   */
+  translations?: Partial<Record<TranslatedLocale, IssueTranslation>>;
+}
+
+/**
+ * A translation of one issue's tenant-facing text. Every field is optional:
+ * anything missing falls back to English. Arrays line up by index with the
+ * issue's English arrays (`undefined` entries fall back to English).
+ */
+export interface IssueTranslation {
+  /** Legal text is only shown in production once a human has reviewed it. */
+  reviewedBy: 'human' | 'ai-only';
+  title?: string;
+  shortDescription?: string;
+  summary?: string;
+  /** Extra search terms in this language (English keywords still match). */
+  keywords?: string[];
+  eligibility?: (string | undefined)[];
+  exceptions?: (string | undefined)[];
+  evidenceChecklist?: (string | undefined)[];
+  /** By question id. Option labels are keyed by option value. */
+  questions?: Record<
+    string,
+    { label?: string; helpText?: string; options?: Record<string, string> }
+  >;
+  /** Lines up with `eligibilityRules`: translated `explanation`s. */
+  ruleExplanations?: (string | undefined)[];
+  actionSteps?: ({ title?: string; description?: string } | undefined)[];
+  /**
+   * The letter template translated, using the same {{placeholders}}. Shown to
+   * the tenant as a read-only copy; the letter they send stays in English.
+   */
+  letterTemplate?: string;
 }
 
 export type Applicability =

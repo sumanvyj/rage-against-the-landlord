@@ -146,6 +146,78 @@ export const fixtureGuidedIssue: TenantIssue = {
     '{{tenantName}}',
   ].join('\n'),
   escalationResources: [fakeResource('small-claims')],
+  translations: {
+    // Full fixture translation, exercising every IssueTranslation field.
+    es: {
+      reviewedBy: 'ai-only',
+      title: 'Mi arrendador se quedó con mi depósito (fixture)',
+      shortDescription: 'Fixture: no devolvieron el depósito tras la mudanza.',
+      summary:
+        'RESUMEN DE PRUEBA. Una ley ficticia dice que el arrendador debe devolver el depósito o enviar un estado detallado dentro de un plazo después de la mudanza.',
+      keywords: ['depósito', 'mudanza', 'reembolso'],
+      eligibility: ['Fixture: ya se mudó.', 'Fixture: pagó un depósito.'],
+      exceptions: ['Fixture: aceptó por escrito usar el depósito como renta.'],
+      evidenceChecklist: [
+        'Fixture: contrato de arrendamiento',
+        'Fixture: fotos de la mudanza',
+        'Fixture: comprobante de pago del depósito',
+      ],
+      questions: {
+        tenantName: { label: 'Su nombre' },
+        landlordName: { label: 'Nombre del arrendador' },
+        unitAddress: { label: 'Dirección de la unidad' },
+        moveOutDate: { label: 'Fecha en que se mudó y devolvió las llaves' },
+        depositAmount: {
+          label: 'Monto del depósito',
+          helpText: 'Texto de ayuda de prueba: el total que pagó.',
+        },
+        receivedAnything: {
+          label: '¿Recibió un reembolso o un estado detallado?',
+        },
+        depositAppliedToRent: {
+          label: '¿Aceptó por escrito usar el depósito como renta?',
+          options: { yes: 'Sí', no: 'No' },
+        },
+      },
+      ruleExplanations: [
+        'Fixture: el depósito se usó como renta por acuerdo.',
+        'Fixture: el plazo venció y no recibió nada.',
+        'Fixture: el plazo aún no ha vencido.',
+      ],
+      actionSteps: [
+        {
+          title: 'Reúna sus documentos',
+          description: 'Fixture: junte su contrato y fotos de la mudanza.',
+        },
+        {
+          title: 'Envíe una carta de solicitud',
+          description: 'Fixture: envíe la carta de abajo.',
+        },
+        {
+          title: 'Espere el plazo',
+          description:
+            'Fixture: el arrendador todavía tiene tiempo para responder.',
+        },
+      ],
+      letterTemplate: [
+        '{{today}}',
+        '',
+        'Estimado/a {{landlordName}}:',
+        '',
+        'Me mudé de {{unitAddress}} el {{moveOutDate}}. Mi depósito fue de {{depositAmount}}.',
+        'CARTA DE PRUEBA. Por favor devuelva mi depósito o envíe un estado detallado.',
+        '',
+        'Atentamente,',
+        '{{tenantName}}',
+      ].join('\n'),
+    },
+    // Deliberately partial: everything else falls back to English.
+    'zh-Hant': {
+      reviewedBy: 'ai-only',
+      title: '房東扣留了我的押金（fixture）',
+      keywords: ['押金', '退租', '退款'],
+    },
+  },
 };
 
 /** Second guided issue, SF, simpler. */
