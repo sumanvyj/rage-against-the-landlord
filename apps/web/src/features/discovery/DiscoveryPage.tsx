@@ -29,7 +29,11 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
     [issues, query, category],
   );
 
+  // Until the catalog can mark lesser-known rights, feature the first few
+  // guided issues, and only when that's a subset (otherwise it would just
+  // repeat "All issues").
   const featured = issues.filter((i) => i.workflow === 'guided').slice(0, 3);
+  const showFeatured = featured.length > 0 && featured.length < issues.length;
   const filtering = query.trim() !== '' || category !== null;
 
   const hero = (
@@ -90,7 +94,7 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
         ))}
       </section>
 
-      {!filtering && featured.length > 0 && (
+      {!filtering && showFeatured && (
         <section className="featured">
           <h2 className="section-title">{t.discovery.featuredTitle}</h2>
           <IssueList issues={featured} onSelectIssue={onSelectIssue} />

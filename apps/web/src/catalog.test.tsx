@@ -72,3 +72,18 @@ describe('real catalog', () => {
     },
   );
 });
+
+describe('featured section', () => {
+  const title = 'Rights you might not know you have';
+
+  it('is hidden when it would repeat every issue', () => {
+    const guided = fixtureIssues.filter((i) => i.workflow === 'guided');
+    render(<App issues={guided} />);
+    expect(screen.queryByText(title)).not.toBeInTheDocument();
+  });
+
+  it('is shown when it is a subset of all issues', () => {
+    render(<App issues={fixtureIssues} />);
+    expect(screen.getByText(title)).toBeInTheDocument();
+  });
+});
