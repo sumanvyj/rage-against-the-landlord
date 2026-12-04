@@ -106,7 +106,7 @@ const entryWithoutNotice: TenantIssue = {
   escalationResources: [rentBoard, housingRights],
 };
 
-const lockoutOrThreats: TenantIssue = {
+export const lockoutOrThreats: TenantIssue = {
   id: 'lockout-or-threats',
   category: 'harassment',
   jurisdiction: 'SF',
