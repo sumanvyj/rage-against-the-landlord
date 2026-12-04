@@ -35,6 +35,14 @@ Under the hood, legal knowledge is **data, not code**:
 
 Adding a new legal workflow means adding catalog data, not writing new UI or logic.
 
+## Languages
+
+The app is available in English and San Francisco's required languages under its Language Access Ordinance: **中文** (Traditional Chinese), **Español**, **Filipino** and **Tiếng Việt**. It picks the browser's language and offers a switcher in the header. Only the language choice is remembered; answers never are.
+
+- **App text** lives in [`apps/web/src/i18n/messages/`](apps/web/src/i18n/messages). `en.ts` is the source; the other languages are type-checked against it, so a missing string fails `pnpm typecheck`. They are AI translations pending native-speaker review.
+- **Legal content** can carry translations in the catalog (`TenantIssue.translations`), each marked `reviewedBy: 'human' | 'ai-only'`. Production only shows human-reviewed translations; otherwise the legal text appears in English with a notice. Rules and answers are the same in every language.
+- **Letters** stay in English, because landlords, courts and the Rent Board work in English. A translated copy is shown so the tenant knows what they're sending.
+
 ## Getting started
 
 You'll need **Node 26** (pinned in [`.node-version`](.node-version)) and **pnpm 12** (pinned in `packageManager`). Any version manager that reads those works, e.g. nub, fnm, mise or Volta.
@@ -66,6 +74,7 @@ apps/web/                    Vite + React app (@ratl/web)
   src/App.tsx                Routing and wiring
   src/features/discovery/    Homepage, search, issue pages, header/footer
   src/features/resolution/   Questionnaire and action plan
+  src/i18n/                  UI translations and catalog localization
   src/lib/                   Hash routing, disclaimer
   src/styles/                Design tokens and global styles
 

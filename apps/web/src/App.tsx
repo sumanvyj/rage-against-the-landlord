@@ -17,6 +17,8 @@ import { IntakePage } from './features/resolution/IntakePage.tsx';
 import { SavedBar } from './features/saved/SavedBar.tsx';
 import { SavedCases } from './features/saved/SavedCases.tsx';
 import { useSaved, type Saved } from './features/saved/useSaved.ts';
+import { useI18n } from './i18n/I18nProvider.tsx';
+import { localizeExplanation, localizeIssue } from './i18n/localizeIssue.ts';
 import {
   hrefFor,
   navigate,
@@ -33,6 +35,9 @@ const READY = tenantIssues.filter(
 // TODO(integration): drop the fixtures once the catalog has checked issues.
 const ISSUES: TenantIssue[] = READY.length > 0 ? READY : fixtureIssues;
 
+// Unreviewed (AI-only) translations are shown in development only.
+const SHOW_UNREVIEWED = import.meta.env.DEV;
+
 export interface AppProps {
   issues?: TenantIssue[];
 }
@@ -47,6 +52,14 @@ export function App({ issues = ISSUES }: AppProps) {
     store.setPart('answers', change);
   const setFromLetter = (change: Change<Saved['fromLetter']>) =>
     store.setPart('fromLetter', change);
+  const { t, locale } = useI18n();
+  const localized = useMemo(
+    () =>
+      new Map(
+        issues.map((i) => [i.id, localizeIssue(i, locale, SHOW_UNREVIEWED)]),
+      ),
+    [issues, locale],
+  );
 
   const issue =
     'id' in route ? issues.find((i) => i.id === route.id) : undefined;
@@ -59,13 +72,30 @@ export function App({ issues = ISSUES }: AppProps) {
     // Re-run only when the target changes, not on every new route object.
   }, [redirectHref]);
 
-  const plan = useMemo(
-    () =>
-      route.name === 'plan' && issue && answers
-        ? generateActionPlan(issue, answers, todayLocal())
-        : undefined,
-    [route.name, issue, answers],
-  );
+  const view = issue ? localized.get(issue.id) : undefined;
+
+  // The letter to send is always rendered from the English issue; everything
+  // else (and the letter's translated copy) from the localized one.
+  const plan = useMemo(() => {
+    if (route.name !== 'plan' || !issue || !view || !answers) return;
+    const today = todayLocal();
+    const english = generateActionPlan(issue, answers, today);
+    const shown = generateActionPlan(view.issue, answers, today);
+    const translatedLetter =
+      view.status !== 'source' && view.translation?.letterTemplate
+        ? shown.letter
+        : undefined;
+    return {
+      plan: {
+        ...shown,
+        explanation: shown.explanation.map((line) =>
+          localizeExplanation(line, view.issue, answers, t),
+        ),
+        letter: english.letter,
+      },
+      translatedLetter,
+    };
+  }, [route.name, issue, view, answers, t]);
 
   let page;
   if (redirect) {
@@ -73,12 +103,12 @@ export function App({ issues = ISSUES }: AppProps) {
   } else if (route.name === 'home') {
     page = (
       <DiscoveryPage
-        issues={issues}
+        issues={issues.map((i) => localized.get(i.id)?.issue ?? i)}
         onSelectIssue={(id) => navigate({ name: 'issue', id })}
         start={
           <>
             <SavedCases
-              issues={issues}
+              issues={issues.map((i) => localized.get(i.id)?.issue ?? i)}
               answers={answersByIssue}
               today={todayLocal()}
             />
@@ -102,12 +132,13 @@ export function App({ issues = ISSUES }: AppProps) {
         }
       />
     );
-  } else if (!issue) {
+  } else if (!issue || !view) {
     page = <NotFound />;
   } else if (route.name === 'issue') {
     page = (
       <IssueDetailPage
-        issue={issue}
+        issue={view.issue}
+        contentStatus={view.status}
         onBack={() => navigate({ name: 'home' })}
         onStart={() => navigate({ name: 'intake', id: issue.id })}
       />
@@ -115,9 +146,11 @@ export function App({ issues = ISSUES }: AppProps) {
   } else if (route.name === 'intake') {
     page = (
       <IntakePage
-        issue={issue}
+        issue={view.issue}
+        contentStatus={view.status}
         initialAnswers={answers ?? {}}
         initialFromLetter={fromLetter[issue.id]}
+        englishQuestions={issue.questions}
         onBack={() => navigate({ name: 'issue', id: issue.id })}
         onChange={(next, letter) => {
           // Until something is answered there is no case to keep.
@@ -132,15 +165,17 @@ export function App({ issues = ISSUES }: AppProps) {
       />
     );
   } else if (plan && answers) {
-    const timeline = buildTimeline(issue, answers, todayLocal());
+    const timeline = buildTimeline(view.issue, answers, todayLocal());
     page = (
       <ActionPlanPage
         key={issue.id}
-        issue={issue}
-        plan={plan}
         timeline={
           timeline && <CaseTimeline timeline={timeline} today={todayLocal()} />
         }
+        issue={view.issue}
+        plan={plan.plan}
+        letterTranslation={plan.translatedLetter}
+        contentStatus={view.status}
         onBack={() => navigate({ name: 'intake', id: issue.id })}
         onRestart={() => {
           setAnswersByIssue((prev) => {
@@ -184,12 +219,13 @@ function redirectFor(
 }
 
 function NotFound() {
+  const { t } = useI18n();
   return (
     <div>
-      <h1 className="page-title">Not found.</h1>
-      <p>We couldn't find that page or issue.</p>
+      <h1 className="page-title">{t.notFound.title}</h1>
+      <p>{t.notFound.text}</p>
       <a className="button" href="#/">
-        See all issues
+        {t.notFound.link}
       </a>
     </div>
   );

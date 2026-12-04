@@ -1,5 +1,5 @@
 import type { Answers, TenantIssue } from '@ratl/shared';
-import { CATEGORY_INFO } from '../discovery/categories.ts';
+import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { findAnswers } from './findAnswers.ts';
 import { PhotoButton } from './PhotoReader.tsx';
 import { sortComplaint } from './sortComplaint.ts';
@@ -18,6 +18,7 @@ export function ComplaintBox({
   setText,
   onChoose,
 }: ComplaintBoxProps) {
+  const { t } = useI18n();
   const sorted = sortComplaint(text, issues);
 
   const choose = (issue: TenantIssue) =>
@@ -31,7 +32,7 @@ export function ComplaintBox({
   return (
     <section className="complaint">
       <label className="search-label" htmlFor="complaint">
-        What's your landlord doing?
+        {t.discovery.searchLabel}
       </label>
       <textarea
         id="complaint"
@@ -56,7 +57,7 @@ export function ComplaintBox({
         )}
         {sorted.map(({ category, said, issues: matches }) => (
           <section key={category} className="reader">
-            <h2>{CATEGORY_INFO[category].label}</h2>
+            <h2>{t.categories[category]}</h2>
             {said.map((s) => (
               <blockquote key={s}>{s}</blockquote>
             ))}

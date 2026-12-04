@@ -142,3 +142,20 @@
 .copy-status {
   font-weight: 700;
 }
+
+.letter-translation {
+  margin-top: var(--space-4);
+  padding: var(--space-3);
+  border: 2px dashed var(--color-ink);
+}
+
+.letter-translation h3 {
+  font-size: 1.3rem;
+}
+
+.letter-translation pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
