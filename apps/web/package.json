@@ -1,5 +1,5 @@
 {
-  "name": "@punk/web",
+  "name": "@ratl/web",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@punk/shared": "workspace:*",
+    "@ratl/shared": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

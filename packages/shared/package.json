@@ -1,5 +1,5 @@
 {
-  "name": "@punk/shared",
+  "name": "@ratl/shared",
   "private": true,
   "type": "module",
   "exports": {

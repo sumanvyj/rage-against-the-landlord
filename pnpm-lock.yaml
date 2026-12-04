@@ -20,7 +20,7 @@ importers:
 
   apps/web:
     dependencies:
-      '@punk/shared':
+      '@ratl/shared':
         specifier: workspace:*
         version: link:../../packages/shared
       react:
