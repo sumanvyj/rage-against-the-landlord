@@ -1,7 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Category, TenantIssue } from '@ratl/shared';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
-import { isVerified } from '../../lib/catalog.ts';
 import { CATEGORIES, CATEGORY_ICONS, searchIssues } from './categories.ts';
 
 export interface DiscoveryPageProps {
@@ -159,11 +158,6 @@ function IssueList({
               <span className={`badge badge-${issue.jurisdiction}`}>
                 {t.jurisdiction[issue.jurisdiction]}
               </span>
-              {!isVerified(issue) && (
-                <span className="badge badge-draft">
-                  {t.discovery.draftBadge}
-                </span>
-              )}
               {issue.workflow === 'urgent' && (
                 <span className="badge badge-urgent">
                   {t.discovery.urgentBadge}

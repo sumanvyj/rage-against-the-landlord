@@ -40,9 +40,8 @@ describe('App with no visible issues', () => {
 });
 
 describe('drafts', () => {
-  it('are labelled on cards and pages', async () => {
+  it('are labelled on guide pages', async () => {
     render(<App issues={fixtureIssues} />);
-    expect(screen.getAllByText('Draft').length).toBeGreaterThan(0);
     await go(`#/issues/${fixtureIssues[0]!.id}`);
     expect(
       screen.getByText(/hasn't checked this guide's sources/),
@@ -51,7 +50,10 @@ describe('drafts', () => {
 
   it('are not labelled once verified', async () => {
     render(<App issues={[verified(fixtureIssues[0]!)]} />);
-    expect(screen.queryByText('Draft')).not.toBeInTheDocument();
+    await go(`#/issues/${fixtureIssues[0]!.id}`);
+    expect(
+      screen.queryByText(/hasn't checked this guide's sources/),
+    ).not.toBeInTheDocument();
   });
 });
 
