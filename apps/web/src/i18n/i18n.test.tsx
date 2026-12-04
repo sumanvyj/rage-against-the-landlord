@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fixtureGuidedIssue,
-  fixtureIssues,
   fixtureGuidedServicesIssue,
   type TenantIssue,
 } from '@ratl/shared';
