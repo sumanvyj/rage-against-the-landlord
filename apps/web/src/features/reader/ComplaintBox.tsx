@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import type { Answers, TenantIssue } from '@ratl/shared';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
 import { findAnswers } from './findAnswers.ts';
@@ -7,6 +6,8 @@ import { sortComplaint } from './sortComplaint.ts';
 
 export interface ComplaintBoxProps {
   issues: TenantIssue[];
+  text: string;
+  setText: (change: (prev: string) => string) => void;
   onChoose: (issue: TenantIssue, answers: Answers) => void;
   /** Title to show for an issue in the reader's language. */
   titleOf?: (issue: TenantIssue) => string;
@@ -15,11 +16,12 @@ export interface ComplaintBoxProps {
 /** Say it all in one go; it's sorted by problem as you type. */
 export function ComplaintBox({
   issues,
+  text,
+  setText,
   onChoose,
   titleOf = (issue) => issue.title,
 }: ComplaintBoxProps) {
   const { t, locale } = useI18n();
-  const [text, setText] = useState('');
   const sorted = sortComplaint(text, issues);
 
   const choose = (issue: TenantIssue) =>
@@ -40,7 +42,7 @@ export function ComplaintBox({
         rows={5}
         value={text}
         placeholder={t.reader.complaintPlaceholder}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => setText(() => e.target.value)}
       />
       <PhotoButton
         label={t.reader.addLetterPhoto}

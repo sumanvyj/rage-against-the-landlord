@@ -77,7 +77,7 @@ export const es: Messages = {
     back: '← Volver al problema',
     title: 'Arme su caso.',
     privacy:
-      'Sus respuestas se quedan en esta pestaña del navegador. Nunca se guardan ni se envían a ningún lugar, y se borran si actualiza la página.',
+      'Sus respuestas se quedan en este dispositivo y nunca se envían a ningún lugar. Puede borrarlas al final de esta página.',
     required: '(obligatorio)',
     fieldRequired: 'Esta respuesta es obligatoria.',
     yes: 'Sí',
@@ -135,6 +135,32 @@ export const es: Messages = {
       'Según sus respuestas, no pudimos confirmar que esta protección se aplique. Un consejero de inquilinos puede ayudarle a revisar su situación.',
     missingInfo: (labels: string[]) =>
       `Necesitamos más información para saber si esta protección se aplica. Por favor, responda: ${labels.join('; ')}.`,
+  },
+  saved: {
+    openPlan: 'Abrir mi plan',
+    addToCalendar: 'Agregar la fecha límite al calendario',
+    unconfirmed:
+      'Aún no está confirmado: complete sus respuestas para verificarlo.',
+    myCases: 'Sus casos',
+    addCase: 'Agregar otro caso',
+    deleteCase: 'Borrar este caso',
+    confirmCase:
+      '¿Borrar este caso? Sus otros casos se conservan. No se puede deshacer.',
+    ask: '¿Va a volver más tarde? Guarde su plan, salvo que comparta este dispositivo.',
+    notNow: 'Ahora no',
+    saved: 'Guardado en este dispositivo.',
+    label: 'Sus respuestas guardadas',
+    tab: 'Sus respuestas se conservan en esta pestaña, aunque actualice la página. Guárdelas para volver más tarde, pero no en un dispositivo compartido.',
+    device:
+      'Sus respuestas están guardadas en este dispositivo. Cualquier persona que lo use puede abrirlas. Safari puede borrarlas después de una semana sin visitar el sitio.',
+    blocked:
+      'Su navegador no permite guardar sus respuestas. Se borrarán si actualiza la página.',
+    keep: 'Guardar en este dispositivo',
+    delete: 'Borrar todo',
+    confirm: '¿Borrar todos sus casos y respuestas? No se puede deshacer.',
+    deleted: 'Borradas. Este sitio no tiene ninguna de sus respuestas.',
+    deleteFailed:
+      'Su navegador impidió borrarlas. Borre los datos de este sitio en la configuración del navegador.',
   },
   reader: {
     complaintPlaceholder:

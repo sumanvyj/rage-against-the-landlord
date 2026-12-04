@@ -19,7 +19,7 @@ A tenant rights portal for San Francisco. It turns local and California tenant l
 3. **Build your case.** For guided issues, answer a short questionnaire.
 4. **Act.** Get an action plan: whether the protection may apply, next steps, an evidence checklist, an editable letter to your landlord and where to get help.
 
-It's a fully static site with no backend, accounts or analytics. **Your answers never leave the browser tab**: they aren't saved to storage or put in the URL, and a refresh clears them.
+It's a fully static site with no backend, accounts or analytics. **Your answers never leave your device.** A refresh keeps them in the tab, and they are saved for later only if you ask. You can delete them at any time.
 
 Under the hood, legal knowledge is **data, not code**:
 

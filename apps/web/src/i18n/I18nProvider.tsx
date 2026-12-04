@@ -31,7 +31,7 @@ export const LOCALE_NAMES: Record<Locale, string> = {
   vi: 'Tiếng Việt',
 };
 
-// Only the language choice is stored; tenant answers never are.
+// The language choice. Tenant answers are kept separately: see useSaved.
 const STORAGE_KEY = 'ratl.locale';
 
 const isLocale = (value: unknown): value is Locale =>

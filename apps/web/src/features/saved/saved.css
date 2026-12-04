@@ -1,0 +1,87 @@
+.saved-bar {
+  margin-block: var(--space-4);
+  padding: var(--space-3);
+  border: var(--border);
+  background: #fff;
+}
+
+.saved-bar p {
+  margin: 0 0 var(--space-3);
+}
+
+.saved-bar .actions,
+.saved-cases .actions {
+  margin: 0;
+}
+
+.saved-message:empty {
+  display: none;
+}
+
+.saved-cases p {
+  margin: 0 0 var(--space-3);
+}
+
+.saved-message {
+  margin: var(--space-4) 0 0;
+  font-weight: 700;
+}
+
+.save-prompt {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: var(--space-4) calc(-1 * var(--space-3)) 0;
+  padding: var(--space-3);
+  border-top: var(--border);
+  background: var(--color-highlight);
+}
+
+.save-prompt p {
+  margin: 0 0 var(--space-2);
+  font-weight: 700;
+}
+
+.save-prompt .actions {
+  margin: 0;
+}
+
+.save-prompt .button {
+  padding-inline: var(--space-3);
+}
+
+.saved-case {
+  margin-bottom: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border);
+  border-left: 10px solid var(--color-accent);
+  background: #fff;
+}
+
+.saved-case h3 {
+  margin: 0 0 var(--space-2);
+}
+
+.saved-words {
+  overflow: hidden;
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.case-nav {
+  margin: 0 0 var(--space-3);
+}
+
+.save-prompt .actions,
+.case-nav {
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+
+.save-prompt .button,
+.case-nav .button {
+  padding: var(--space-2);
+  font-size: 0.85rem;
+  letter-spacing: 0;
+}

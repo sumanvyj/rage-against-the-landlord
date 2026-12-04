@@ -76,7 +76,7 @@ export const en = {
     back: '← Back to the issue',
     title: 'Build your case.',
     privacy:
-      'Your answers stay in this browser tab. They are never saved or sent anywhere, and refreshing the page clears them.',
+      'Your answers stay on this device and are never sent anywhere. You can delete them at the bottom of this page.',
     required: '(required)',
     fieldRequired: 'This is required.',
     yes: 'Yes',
@@ -132,6 +132,30 @@ export const en = {
       'Based on your answers, we could not confirm that this protection applies. A tenant counselor can help you check your situation.',
     missingInfo: (labels: string[]) =>
       `We need more information to tell whether this protection applies. Please answer: ${labels.join('; ')}.`,
+  },
+  saved: {
+    openPlan: 'Open my plan',
+    addToCalendar: 'Add deadline to calendar',
+    unconfirmed: 'Not confirmed yet: finish your answers to check.',
+    myCases: 'Your cases',
+    addCase: 'Add another case',
+    deleteCase: 'Delete this case',
+    confirmCase:
+      "Delete this case? Your other cases stay. You can't undo this.",
+    ask: 'Coming back later? Save your plan, unless you share this device.',
+    notNow: 'Not now',
+    saved: 'Saved on this device.',
+    label: 'Your saved answers',
+    tab: 'Your answers are kept in this tab, even if you refresh. Save them to come back later, but not on a shared device.',
+    device:
+      'Your answers are saved on this device. Anyone who uses it can open them. Safari may delete them after a week without a visit.',
+    blocked: "Your browser won't save your answers. A refresh will clear them.",
+    keep: 'Save on this device',
+    delete: 'Delete everything',
+    confirm: "Delete all your cases and answers? You can't undo this.",
+    deleted: 'Deleted. This site has none of your answers.',
+    deleteFailed:
+      "Your browser blocked deleting. Clear this site's data in your browser settings.",
   },
   reader: {
     complaintPlaceholder:

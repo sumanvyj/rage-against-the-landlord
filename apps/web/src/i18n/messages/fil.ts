@@ -77,7 +77,7 @@ export const fil: Messages = {
     back: '← Bumalik sa isyu',
     title: 'Buuin ang inyong kaso.',
     privacy:
-      'Mananatili lamang ang inyong mga sagot sa tab na ito ng browser. Hindi kailanman sine-save o ipinapadala kahit saan ang mga ito, at mabubura ang mga ito kapag ni-refresh ninyo ang page.',
+      'Mananatili sa device na ito ang inyong mga sagot at hindi kailanman ipinapadala kahit saan. Maaari ninyong burahin ang mga ito sa ibaba ng page na ito.',
     required: '(kailangan)',
     fieldRequired: 'Kailangan ito.',
     yes: 'Oo',
@@ -134,6 +134,33 @@ export const fil: Messages = {
       'Batay sa inyong mga sagot, hindi namin makumpirma na naaangkop ang proteksyong ito. Matutulungan kayo ng isang tenant counselor na suriin ang inyong sitwasyon.',
     missingInfo: (labels: string[]) =>
       `Kailangan namin ng karagdagang impormasyon para malaman kung naaangkop ang proteksyong ito. Pakisagot: ${labels.join('; ')}.`,
+  },
+  saved: {
+    openPlan: 'Buksan ang aking plano',
+    addToCalendar: 'Idagdag ang deadline sa kalendaryo',
+    unconfirmed:
+      'Hindi pa kumpirmado: tapusin ang inyong mga sagot para masuri.',
+    myCases: 'Ang inyong mga kaso',
+    addCase: 'Magdagdag ng isa pang kaso',
+    deleteCase: 'Burahin ang kasong ito',
+    confirmCase:
+      'Burahin ang kasong ito? Mananatili ang iba ninyong kaso. Hindi na ito maibabalik.',
+    ask: 'Babalik ba kayo? I-save ang inyong plano, maliban kung may kahati kayo sa device na ito.',
+    notNow: 'Hindi muna',
+    saved: 'Na-save sa device na ito.',
+    label: 'Ang inyong mga naka-save na sagot',
+    tab: 'Mananatili sa tab na ito ang inyong mga sagot, kahit i-refresh ninyo ang page. I-save ang mga ito para mabalikan, pero huwag sa device na ginagamit din ng iba.',
+    device:
+      'Naka-save sa device na ito ang inyong mga sagot. Mabubuksan ang mga ito ng sinumang gumagamit nito. Maaaring burahin ng Safari ang mga ito pagkalipas ng isang linggong walang pagbisita.',
+    blocked:
+      'Hindi ma-save ng browser ang inyong mga sagot. Mabubura ang mga ito kapag ni-refresh ninyo ang page.',
+    keep: 'I-save sa device na ito',
+    delete: 'Burahin lahat',
+    confirm:
+      'Burahin ang lahat ng inyong kaso at sagot? Hindi na ito maibabalik.',
+    deleted: 'Nabura na. Walang natitirang sagot ninyo sa site na ito.',
+    deleteFailed:
+      'Hinarang ng browser ang pagbura. Burahin ang data ng site na ito sa settings ng browser.',
   },
   reader: {
     complaintPlaceholder:

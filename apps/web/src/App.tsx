@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import {
   buildTimeline,
   generateActionPlan,
@@ -18,6 +18,16 @@ import {
 } from './features/reader/MissingQuestions.tsx';
 import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
+import { SavedBar } from './features/saved/SavedBar.tsx';
+import { SavePrompt } from './features/saved/SavePrompt.tsx';
+import { CaseNav, SavedCases } from './features/saved/SavedCases.tsx';
+import {
+  issueIdOf,
+  newCaseId,
+  sameCase,
+  useSaved,
+  type Saved,
+} from './features/saved/useSaved.ts';
 import { useI18n } from './i18n/I18nProvider.tsx';
 import { localizeExplanation, localizeIssue } from './i18n/localizeIssue.ts';
 import { SHOW_DRAFTS, visibleIssues } from './lib/catalog.ts';
@@ -43,6 +53,14 @@ export interface AppProps {
 
 export function App({ issues = ISSUES }: AppProps) {
   const route = useRoute();
+  // Kept on the tenant's device only. See useSaved.
+  const store = useSaved();
+  const { answers: answersByIssue, fromLetter, complaint } = store.saved;
+  type Change<T> = (prev: T) => T;
+  const setAnswersByIssue = (change: Change<Saved['answers']>) =>
+    store.setPart('answers', change);
+  const setFromLetter = (change: Change<Saved['fromLetter']>) =>
+    store.setPart('fromLetter', change);
   const { t, locale } = useI18n();
   const localized = useMemo(
     () =>
@@ -51,16 +69,11 @@ export function App({ issues = ISSUES }: AppProps) {
       ),
     [issues, locale],
   );
-  // Answers live only in memory, keyed by issue id. Never persisted.
-  const [answersByIssue, setAnswersByIssue] = useState<Record<string, Answers>>(
-    {},
-  );
 
-  const [fromLetter, setFromLetter] = useState<Record<string, string[]>>({});
-
-  const issue =
-    'id' in route ? issues.find((i) => i.id === route.id) : undefined;
-  const answers = issue ? answersByIssue[issue.id] : undefined;
+  // On the question and plan pages, the route's id is a case id.
+  const caseId = 'id' in route ? route.id : '';
+  const issue = issues.find((i) => i.id === issueIdOf(caseId));
+  const answers = issue ? answersByIssue[caseId] : undefined;
 
   const redirect = redirectFor(route, issue, answers);
   const redirectHref = redirect && hrefFor(redirect);
@@ -103,16 +116,38 @@ export function App({ issues = ISSUES }: AppProps) {
         issues={issues.map((i) => localized.get(i.id)?.issue ?? i)}
         onSelectIssue={(id) => navigate({ name: 'issue', id })}
         start={
-          <ComplaintBox
-            issues={issues}
-            titleOf={(i) => localized.get(i.id)?.issue.title ?? i.title}
-            onChoose={({ id, workflow }, found) => {
-              if (workflow !== 'guided') return navigate({ name: 'issue', id });
-              setAnswersByIssue((prev) => ({ ...prev, [id]: found }));
-              setFromLetter((prev) => ({ ...prev, [id]: Object.keys(found) }));
-              navigate({ name: 'plan', id });
-            }}
-          />
+          <>
+            <SavedCases
+              issues={issues.map((i) => localized.get(i.id)?.issue ?? i)}
+              store={store}
+              today={todayLocal()}
+            />
+            {store.isEmpty && <SavedBar store={store} />}
+            <ComplaintBox
+              issues={issues}
+              text={complaint}
+              setText={(change) => store.setPart('complaint', change)}
+              titleOf={(i) => localized.get(i.id)?.issue.title ?? i.title}
+              onChoose={({ id, workflow }, found) => {
+                if (workflow !== 'guided')
+                  return navigate({ name: 'issue', id });
+                const existing = sameCase(id, store.saved);
+                if (existing) return navigate({ name: 'plan', id: existing });
+                const next = newCaseId(id, store.saved);
+                setAnswersByIssue((prev) => ({ ...prev, [next]: found }));
+                setFromLetter((prev) => ({
+                  ...prev,
+                  [next]: Object.keys(found),
+                }));
+                store.setPart('started', (prev) => ({
+                  ...prev,
+                  [next]: complaint,
+                }));
+                navigate({ name: 'plan', id: next });
+              }}
+            />
+            {!store.isEmpty && <SavedBar store={store} />}
+          </>
         }
       />
     );
@@ -124,21 +159,30 @@ export function App({ issues = ISSUES }: AppProps) {
         issue={view.issue}
         contentStatus={view.status}
         onBack={() => navigate({ name: 'home' })}
-        onStart={() => navigate({ name: 'intake', id: issue.id })}
+        onStart={() =>
+          navigate({ name: 'intake', id: newCaseId(issue.id, store.saved) })
+        }
       />
     );
   } else if (route.name === 'intake') {
     page = (
       <IntakePage
+        key={caseId}
         issue={view.issue}
         contentStatus={view.status}
         initialAnswers={answers ?? {}}
-        initialFromLetter={fromLetter[issue.id]}
+        initialFromLetter={fromLetter[caseId]}
         englishQuestions={issue.questions}
         onBack={() => navigate({ name: 'issue', id: issue.id })}
+        onChange={(next, letter) => {
+          // Until something is answered there is no case to keep.
+          if (!answers && Object.keys(next).length === 0) return;
+          setAnswersByIssue((prev) => ({ ...prev, [caseId]: next }));
+          setFromLetter((prev) => ({ ...prev, [caseId]: letter }));
+        }}
         onSubmit={(next) => {
-          setAnswersByIssue((prev) => ({ ...prev, [issue.id]: next }));
-          navigate({ name: 'plan', id: issue.id });
+          setAnswersByIssue((prev) => ({ ...prev, [caseId]: next }));
+          navigate({ name: 'plan', id: caseId });
         }}
       />
     );
@@ -152,7 +196,7 @@ export function App({ issues = ISSUES }: AppProps) {
     const ready = missing.length === 0;
     page = (
       <ActionPlanPage
-        key={issue.id}
+        key={caseId}
         timeline={
           <>
             {timeline && (
@@ -164,7 +208,7 @@ export function App({ issues = ISSUES }: AppProps) {
               onAnswer={(id, value) =>
                 setAnswersByIssue((prev) => ({
                   ...prev,
-                  [issue.id]: { ...prev[issue.id], [id]: value },
+                  [caseId]: { ...prev[caseId], [id]: value },
                 }))
               }
             />
@@ -174,15 +218,12 @@ export function App({ issues = ISSUES }: AppProps) {
         plan={ready ? plan.plan : { ...plan.plan, letter: undefined }}
         letterTranslation={plan.translatedLetter}
         contentStatus={view.status}
-        onBack={() => navigate({ name: 'intake', id: issue.id })}
+        onBack={() => navigate({ name: 'intake', id: caseId })}
         onRestart={() => {
-          setAnswersByIssue((prev) => {
-            const next = { ...prev };
-            delete next[issue.id];
-            return next;
-          });
-          setFromLetter((prev) => ({ ...prev, [issue.id]: [] }));
-          navigate({ name: 'home' });
+          if (!window.confirm(t.saved.confirmCase)) return;
+          store.removeCase(caseId);
+          // Replace: the plan must not redirect to its questions first.
+          navigate({ name: 'home' }, { replace: true });
         }}
       />
     );
@@ -190,12 +231,19 @@ export function App({ issues = ISSUES }: AppProps) {
     page = null;
   }
 
-  return <Layout>{page}</Layout>;
+  return (
+    <Layout>
+      {route.name !== 'home' && <CaseNav store={store} />}
+      {page}
+      {plan && <SavePrompt store={store} />}
+      {route.name !== 'home' && <SavedBar store={store} />}
+    </Layout>
+  );
 }
 
 /**
  * Intake and plan routes exist only for guided issues, and a plan needs
- * answers (they're lost on refresh), so send the user back a step.
+ * answers, so send the user back a step.
  */
 function redirectFor(
   route: Route,
@@ -205,7 +253,7 @@ function redirectFor(
   if (!issue || (route.name !== 'intake' && route.name !== 'plan')) return;
   if (issue.workflow !== 'guided') return { name: 'issue', id: issue.id };
   if (route.name === 'plan' && !answers)
-    return { name: 'intake', id: issue.id };
+    return { name: 'intake', id: route.id };
   return;
 }
 

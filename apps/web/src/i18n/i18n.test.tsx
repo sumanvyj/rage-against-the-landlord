@@ -20,6 +20,7 @@ const go = (hash: string) =>
 beforeEach(() => {
   window.location.hash = '#/';
   window.localStorage.clear();
+  window.sessionStorage.clear();
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
 });
 
