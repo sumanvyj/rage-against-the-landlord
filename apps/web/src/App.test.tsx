@@ -38,7 +38,7 @@ describe('parseHash', () => {
 
 describe('App', () => {
   it('lists issues and filters by search', () => {
-    render(<App />);
+    render(<App issues={fixtureIssues} />);
     for (const issue of fixtureIssues)
       expect(screen.getAllByText(issue.title).length).toBeGreaterThan(0);
 
@@ -54,7 +54,7 @@ describe('App', () => {
   });
 
   it('walks from an issue to an action plan', async () => {
-    render(<App />);
+    render(<App issues={fixtureIssues} />);
     fireEvent.click(screen.getAllByText(fixtureGuidedIssue.title)[0]!);
     expect(window.location.hash).toBe(`#/issues/${fixtureGuidedIssue.id}`);
     await go(window.location.hash);
@@ -97,7 +97,7 @@ describe('App', () => {
   });
 
   it('sends a refreshed plan page back to the questionnaire', async () => {
-    render(<App />);
+    render(<App issues={fixtureIssues} />);
     await go(`#/issues/${fixtureGuidedIssue.id}/plan`);
     expect(window.location.hash).toBe(
       `#/issues/${fixtureGuidedIssue.id}/intake`,
@@ -105,13 +105,13 @@ describe('App', () => {
   });
 
   it('has no questionnaire for informational issues', async () => {
-    render(<App />);
+    render(<App issues={fixtureIssues} />);
     await go(`#/issues/${fixtureInfoIssue.id}/intake`);
     expect(window.location.hash).toBe(`#/issues/${fixtureInfoIssue.id}`);
   });
 
   it('shows not found for unknown issues', async () => {
-    render(<App />);
+    render(<App issues={fixtureIssues} />);
     await go('#/issues/does-not-exist');
     expect(screen.getByText('Not found.')).toBeInTheDocument();
   });

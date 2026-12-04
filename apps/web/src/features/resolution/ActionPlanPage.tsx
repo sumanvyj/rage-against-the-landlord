@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import type { ActionPlan, Applicability, TenantIssue } from '@ratl/shared';
 import { disclaimerText, latestCheckedOn } from '../../lib/disclaimer.ts';
 import { ResourceList } from '../discovery/IssueDetailPage.tsx';
@@ -10,6 +10,7 @@ export interface ActionPlanPageProps {
   plan: ActionPlan;
   onBack: () => void;
   onRestart: () => void;
+  timeline?: ReactNode;
 }
 
 const APPLICABILITY: Record<Applicability, { label: string; tone: string }> = {
@@ -38,6 +39,7 @@ export function ActionPlanPage({
   plan,
   onBack,
   onRestart,
+  timeline,
 }: ActionPlanPageProps) {
   const [letter, setLetter] = useState(plan.letter ?? '');
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
@@ -72,6 +74,8 @@ export function ActionPlanPage({
       </button>
       <h1 className="page-title">Your action plan</h1>
       <p className="lede">{issue.title}</p>
+
+      {timeline}
 
       <section className={`status status-${status.tone}`}>
         <h2>{status.label}</h2>

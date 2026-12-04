@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import type { Category, TenantIssue } from '@ratl/shared';
 import {
   CATEGORIES,
@@ -10,9 +10,15 @@ import {
 export interface DiscoveryPageProps {
   issues: TenantIssue[];
   onSelectIssue: (id: string) => void;
+  /** The main way in, above the search box. */
+  start?: ReactNode;
 }
 
-export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
+export function DiscoveryPage({
+  issues,
+  onSelectIssue,
+  start,
+}: DiscoveryPageProps) {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<Category | null>(null);
 
@@ -43,8 +49,11 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
           <span className="accent">Make them count.</span>
         </h1>
         <p className="hero-tagline">Your landlord has lawyers. You have us.</p>
+        {start}
         <label className="search">
-          <span className="search-label">What's your landlord doing?</span>
+          <span className={start ? 'help' : 'search-label'}>
+            {start ? 'Or search all issues' : "What's your landlord doing?"}
+          </span>
           <input
             type="search"
             value={query}

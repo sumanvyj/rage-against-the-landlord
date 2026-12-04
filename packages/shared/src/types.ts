@@ -70,6 +70,11 @@ export interface EligibilityRule {
   conditions: Condition[];
   outcome: 'possible' | 'exception' | 'uncertain';
   explanation: string;
+  /**
+   * Optional. What the landlord must do within this rule's daysSince* number
+   * of days, e.g. "Deadline to return your deposit". Shows a dated timeline.
+   */
+  landlordDeadline?: string;
 }
 
 export interface ActionStep {

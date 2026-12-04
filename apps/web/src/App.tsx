@@ -1,13 +1,17 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
+  buildTimeline,
   fixtureIssues,
   generateActionPlan,
+  tenantIssues,
   type Answers,
   type TenantIssue,
 } from '@ratl/shared';
 import { DiscoveryPage } from './features/discovery/DiscoveryPage.tsx';
 import { IssueDetailPage } from './features/discovery/IssueDetailPage.tsx';
 import { Layout } from './features/discovery/Layout.tsx';
+import { CaseTimeline } from './features/reader/CaseTimeline.tsx';
+import { ComplaintBox } from './features/reader/ComplaintBox.tsx';
 import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
 import {
@@ -18,9 +22,13 @@ import {
   type Route,
 } from './lib/routing.ts';
 
-// TODO(integration): switch to `tenantIssues` (hiding issues with any
-// 'ai-only' source) once the legal catalog workstream lands real data.
-const ISSUES: TenantIssue[] = fixtureIssues;
+// Production hides issues whose sources no person has checked yet.
+const READY = tenantIssues.filter(
+  (i) =>
+    import.meta.env.DEV || i.sources.every((s) => s.verifiedBy === 'human'),
+);
+// TODO(integration): drop the fixtures once the catalog has checked issues.
+const ISSUES: TenantIssue[] = READY.length > 0 ? READY : fixtureIssues;
 
 export interface AppProps {
   issues?: TenantIssue[];
@@ -32,6 +40,8 @@ export function App({ issues = ISSUES }: AppProps) {
   const [answersByIssue, setAnswersByIssue] = useState<Record<string, Answers>>(
     {},
   );
+
+  const [fromLetter, setFromLetter] = useState<Record<string, string[]>>({});
 
   const issue =
     'id' in route ? issues.find((i) => i.id === route.id) : undefined;
@@ -60,6 +70,17 @@ export function App({ issues = ISSUES }: AppProps) {
       <DiscoveryPage
         issues={issues}
         onSelectIssue={(id) => navigate({ name: 'issue', id })}
+        start={
+          <ComplaintBox
+            issues={issues}
+            onChoose={({ id, workflow }, found) => {
+              if (workflow !== 'guided') return navigate({ name: 'issue', id });
+              setAnswersByIssue((prev) => ({ ...prev, [id]: found }));
+              setFromLetter((prev) => ({ ...prev, [id]: Object.keys(found) }));
+              navigate({ name: 'plan', id });
+            }}
+          />
+        }
       />
     );
   } else if (!issue) {
@@ -77,6 +98,7 @@ export function App({ issues = ISSUES }: AppProps) {
       <IntakePage
         issue={issue}
         initialAnswers={answers ?? {}}
+        initialFromLetter={fromLetter[issue.id]}
         onBack={() => navigate({ name: 'issue', id: issue.id })}
         onSubmit={(next) => {
           setAnswersByIssue((prev) => ({ ...prev, [issue.id]: next }));
@@ -84,12 +106,16 @@ export function App({ issues = ISSUES }: AppProps) {
         }}
       />
     );
-  } else if (plan) {
+  } else if (plan && answers) {
+    const timeline = buildTimeline(issue, answers, todayLocal());
     page = (
       <ActionPlanPage
         key={issue.id}
         issue={issue}
         plan={plan}
+        timeline={
+          timeline && <CaseTimeline timeline={timeline} today={todayLocal()} />
+        }
         onBack={() => navigate({ name: 'intake', id: issue.id })}
         onRestart={() => {
           setAnswersByIssue((prev) => {
@@ -97,6 +123,7 @@ export function App({ issues = ISSUES }: AppProps) {
             delete next[issue.id];
             return next;
           });
+          setFromLetter((prev) => ({ ...prev, [issue.id]: [] }));
           navigate({ name: 'home' });
         }}
       />

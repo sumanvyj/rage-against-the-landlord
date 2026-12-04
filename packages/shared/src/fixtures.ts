@@ -96,6 +96,7 @@ export const fixtureGuidedIssue: TenantIssue = {
       ],
       outcome: 'possible',
       explanation: 'Fixture: the deadline has passed with nothing received.',
+      landlordDeadline: 'Fixture: deadline to return your deposit',
     },
     {
       conditions: [
@@ -103,6 +104,7 @@ export const fixtureGuidedIssue: TenantIssue = {
       ],
       outcome: 'uncertain',
       explanation: 'Fixture: the deadline has not passed yet.',
+      landlordDeadline: 'Fixture: deadline to return your deposit',
     },
   ],
   actionSteps: [

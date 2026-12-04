@@ -1,6 +1,8 @@
 // Reads text from a photo on this device. The reader's own files are served
 // with the app (public/ocr), so neither the photo nor its text is ever sent.
 
+import { straighten } from './straighten.ts';
+
 interface Worker {
   recognize(image: HTMLCanvasElement): Promise<{ data: { text: string } }>;
   terminate(): Promise<unknown>;
@@ -17,37 +19,65 @@ interface Tesseract {
 const base = () =>
   new URL(`${import.meta.env.BASE_URL}ocr/`, document.baseURI).href;
 
-let library: Promise<Tesseract> | undefined;
+const loading = new Map<string, Promise<void>>();
 
-function loadLibrary(): Promise<Tesseract> {
-  library ??= new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = `${base()}tesseract.min.js`;
-    script.onload = () =>
-      resolve((window as unknown as { Tesseract: Tesseract }).Tesseract);
-    script.onerror = () => {
-      library = undefined;
-      reject(new Error('The text reader did not load.'));
-    };
-    document.head.append(script);
-  });
-  return library;
+function loadScript(name: string): Promise<void> {
+  let script = loading.get(name);
+  if (!script) {
+    script = new Promise((resolve, reject) => {
+      const element = document.createElement('script');
+      element.src = base() + name;
+      element.onload = () => resolve();
+      element.onerror = () => {
+        loading.delete(name);
+        reject(new Error(`${name} did not load.`));
+      };
+      document.head.append(element);
+    });
+    loading.set(name, script);
+  }
+  return script;
 }
 
-/** Phone photos are huge; a smaller greyscale copy reads faster and better. */
+async function loadLibrary(): Promise<Tesseract> {
+  await loadScript('tesseract.min.js');
+  return (window as unknown as { Tesseract: Tesseract }).Tesseract;
+}
+
+interface HeifImage {
+  get_width(): number;
+  get_height(): number;
+  display(target: ImageData, done: (result: ImageData | null) => void): void;
+}
+
+interface Heif {
+  HeifDecoder: new () => { decode(file: ArrayBuffer): HeifImage[] };
+}
+
+/** iPhone photos (HEIC), which only Safari can open by itself. */
+async function openHeic(photo: Blob): Promise<ImageBitmap> {
+  await loadScript('libheif-bundle.js');
+  const { libheif } = window as unknown as { libheif: Heif | (() => Heif) };
+  const heif = typeof libheif === 'function' ? libheif() : libheif;
+  const [image] = new heif.HeifDecoder().decode(await photo.arrayBuffer());
+  if (!image) throw new Error('Not a photo.');
+  const pixels = await new Promise<ImageData>((resolve, reject) =>
+    image.display(
+      new ImageData(image.get_width(), image.get_height()),
+      (result) =>
+        result ? resolve(result) : reject(new Error('Photo did not open.')),
+    ),
+  );
+  return createImageBitmap(pixels);
+}
+
 async function prepare(photo: Blob): Promise<HTMLCanvasElement> {
   const image = await createImageBitmap(photo, {
     imageOrientation: 'from-image',
-  });
-  const scale = Math.min(1, 2200 / Math.max(image.width, image.height));
-  const canvas = document.createElement('canvas');
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
-  const context = canvas.getContext('2d')!;
-  context.filter = 'grayscale(1)';
-  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  }).catch(() => openHeic(photo));
+  const page = straighten(image);
   image.close();
-  return canvas;
+  return page;
 }
 
 export async function readPhoto(

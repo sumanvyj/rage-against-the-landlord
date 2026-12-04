@@ -1,18 +1,18 @@
 import type { Answer, Question } from '@ratl/shared';
+import { todayLocal } from '../../lib/routing.ts';
 
 export interface Found {
   questionId: string;
-  label: string;
   value: Answer;
-  /** What to show the tenant, e.g. "$2,400.00". */
-  shown: string;
 }
 
+const MONTH_NAMES = 'jan feb mar apr may jun jul aug sep oct nov dec'.split(
+  ' ',
+);
 const MONTHS =
-  'january|february|march|april|may|june|july|august|september|october|november|december';
-const MONTH_NAMES = MONTHS.split('|');
+  'jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?';
 const DATE = new RegExp(
-  `\\b(?:(${MONTHS})\\s+(\\d{1,2})(?:st|nd|rd|th)?,?\\s+(\\d{4})|(\\d{1,2})/(\\d{1,2})/(\\d{4})|(\\d{4})-(\\d{2})-(\\d{2}))\\b`,
+  `\\b(?:(${MONTHS})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?|(\\d{1,2})/(\\d{1,2})/(\\d{4})|(\\d{4})-(\\d{2})-(\\d{2}))\\b`,
   'gi',
 );
 const MONEY = /\$\s?(\d[\d,]*(?:\.\d{2})?)/g;
@@ -33,30 +33,35 @@ const SYNONYMS: Record<string, string[]> = {
 
 interface Match {
   value: Answer;
-  shown: string;
   start: number;
   end: number;
 }
 
 const pad = (n: number) => String(n).padStart(2, '0');
 
-function findDates(text: string): Match[] {
+function findDates(text: string, today: string): Match[] {
   return [...text.matchAll(DATE)].flatMap((m) => {
     const month = m[1]
-      ? MONTH_NAMES.indexOf(m[1].toLowerCase()) + 1
+      ? MONTH_NAMES.indexOf(m[1].slice(0, 3).toLowerCase()) + 1
       : Number(m[4] ?? m[8]);
     const day = Number(m[2] ?? m[5] ?? m[9]);
-    const year = Number(m[3] ?? m[6] ?? m[7]);
     if (month < 1 || month > 12 || day < 1 || day > 31) return [];
-    const value = `${year}-${pad(month)}-${pad(day)}`;
-    return [{ value, shown: m[0], start: m.index, end: m.index + m[0].length }];
+    const monthDay = `${pad(month)}-${pad(day)}`;
+    // No year written: the most recent one that isn't in the future.
+    const thisYear = Number(today.slice(0, 4));
+    const year =
+      m[3] ??
+      m[6] ??
+      m[7] ??
+      (monthDay > today.slice(5) ? thisYear - 1 : thisYear);
+    const value = `${year}-${monthDay}`;
+    return [{ value, start: m.index, end: m.index + m[0].length }];
   });
 }
 
 function findMoney(text: string): Match[] {
   return [...text.matchAll(MONEY)].map((m) => ({
     value: Number((m[1] ?? '').replaceAll(',', '')),
-    shown: m[0],
     start: m.index,
     end: m.index + m[0].length,
   }));
@@ -116,14 +121,18 @@ function findText(text: string, question: Question): string | undefined {
  * Finds answers in the text of a landlord's letter. Only copies facts that are
  * written in the letter; yes/no questions are always left to the tenant.
  */
-export function findAnswers(text: string, questions: Question[]): Found[] {
-  const dates = findDates(text);
+export function findAnswers(
+  text: string,
+  questions: Question[],
+  today = todayLocal(),
+): Found[] {
+  const dates = findDates(text, today);
   const money = findMoney(text);
   return questions.flatMap((question): Found[] => {
-    const { id: questionId, label } = question;
+    const { id: questionId } = question;
     if (question.type === 'text') {
       const value = findText(text, question);
-      return value ? [{ questionId, label, value, shown: value }] : [];
+      return value ? [{ questionId, value }] : [];
     }
     if (question.type !== 'date' && question.type !== 'number') return [];
     if (question.type === 'number' && !/amount/i.test(questionId)) return [];
@@ -135,8 +144,6 @@ export function findAnswers(text: string, questions: Question[]): Found[] {
       const s = score(text, matches, i, words);
       if (s > bestScore) [best, bestScore] = [match, s];
     });
-    return best
-      ? [{ questionId, label, value: best.value, shown: best.shown }]
-      : [];
+    return best ? [{ questionId, value: best.value }] : [];
   });
 }
