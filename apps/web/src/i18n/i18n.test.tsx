@@ -156,3 +156,30 @@ describe('App in Spanish', () => {
     ).toBeInTheDocument();
   });
 });
+
+describe('reader and timeline in Spanish', () => {
+  it('translates the complaint box and says it reads English', () => {
+    render(
+      <I18nProvider initialLocale="es">
+        <App issues={fixtureIssues} />
+      </I18nProvider>,
+    );
+    const t = MESSAGES.es;
+    expect(
+      screen.getByPlaceholderText(t.reader.complaintPlaceholder),
+    ).toBeInTheDocument();
+    expect(screen.getByText(t.reader.englishOnly)).toBeInTheDocument();
+    expect(screen.getByText(t.reader.addLetterPhoto)).toBeInTheDocument();
+
+    fireEvent.change(
+      screen.getByPlaceholderText(t.reader.complaintPlaceholder),
+      {
+        target: { value: 'They still have my deposit.' },
+      },
+    );
+    // Sorting reads English; the button shows the Spanish title.
+    expect(
+      screen.getByRole('button', { name: /se quedó con mi depósito.*→/ }),
+    ).toBeInTheDocument();
+  });
+});

@@ -8,11 +8,17 @@ import { sortComplaint } from './sortComplaint.ts';
 export interface ComplaintBoxProps {
   issues: TenantIssue[];
   onChoose: (issue: TenantIssue, answers: Answers) => void;
+  /** Title to show for an issue in the reader's language. */
+  titleOf?: (issue: TenantIssue) => string;
 }
 
 /** Say it all in one go; it's sorted by problem as you type. */
-export function ComplaintBox({ issues, onChoose }: ComplaintBoxProps) {
-  const { t } = useI18n();
+export function ComplaintBox({
+  issues,
+  onChoose,
+  titleOf = (issue) => issue.title,
+}: ComplaintBoxProps) {
+  const { t, locale } = useI18n();
   const [text, setText] = useState('');
   const sorted = sortComplaint(text, issues);
 
@@ -33,22 +39,23 @@ export function ComplaintBox({ issues, onChoose }: ComplaintBoxProps) {
         id="complaint"
         rows={5}
         value={text}
-        placeholder="Just tell us everything. I moved out October 15 and they still have my $2,400 deposit. There was mold too."
+        placeholder={t.reader.complaintPlaceholder}
         onChange={(e) => setText(e.target.value)}
       />
       <PhotoButton
-        label="Add a photo of a letter"
+        label={t.reader.addLetterPhoto}
         onText={(letter) => {
           if (!/[a-z]{3,} [a-z]{2,} [a-z]{2,}/i.test(letter))
-            return "We couldn't read that photo. Try again, closer and with more light.";
+            return t.reader.unreadablePhoto;
           setText((prev) => [prev.trim(), letter.trim()].join('\n\n').trim());
           return undefined;
         }}
       />
-      <p className="help">Nothing you type or add leaves this device.</p>
+      <p className="help">{t.reader.privacy}</p>
+      {locale !== 'en' && <p className="help">{t.reader.englishOnly}</p>}
       <div aria-live="polite">
         {text.trim().length > 20 && sorted.length === 0 && (
-          <p>We can't tell what this is about yet. Add more, or pick below.</p>
+          <p>{t.reader.unsorted}</p>
         )}
         {sorted.map(({ category, said, issues: matches }) => (
           <section key={category} className="reader">
@@ -64,15 +71,15 @@ export function ComplaintBox({ issues, onChoose }: ComplaintBoxProps) {
                   className="button button-primary"
                   onClick={() => choose(issue)}
                 >
-                  {issue.title} →
+                  {titleOf(issue)} →
                 </button>
               ))}
             </div>
             {matches.length === 0 && (
               <p>
-                No guide for this yet.{' '}
+                {t.reader.noGuide}{' '}
                 <a href="https://www.sf.gov/speak-rent-board-counselor">
-                  Talk to a Rent Board counselor
+                  {t.reader.counselorLink}
                 </a>
               </p>
             )}

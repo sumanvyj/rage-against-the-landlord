@@ -72,7 +72,7 @@ export function DiscoveryPage({
         {start}
         <label className="search">
           <span className={start ? 'help' : 'search-label'}>
-            {start ? 'Or search all issues' : t.discovery.searchLabel}
+            {start ? t.reader.orSearch : t.discovery.searchLabel}
           </span>
           <input
             type="search"
