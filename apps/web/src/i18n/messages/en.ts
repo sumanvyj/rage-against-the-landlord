@@ -134,6 +134,9 @@ export const en = {
       `We need more information to tell whether this protection applies. Please answer: ${labels.join('; ')}.`,
   },
   saved: {
+    openPlan: 'Open my plan',
+    addToCalendar: 'Add deadline to calendar',
+    unconfirmed: 'Not confirmed yet: finish your answers to check.',
     myCases: 'Your cases',
     addCase: 'Add another case',
     deleteCase: 'Delete this case',
@@ -153,6 +156,43 @@ export const en = {
     deleted: 'Deleted. This site has none of your answers.',
     deleteFailed:
       "Your browser blocked deleting. Clear this site's data in your browser settings.",
+  },
+  reader: {
+    complaintPlaceholder:
+      'Just tell us everything. I moved out October 15 and they still have my $2,400 deposit. There was mold too.',
+    englishOnly:
+      'For now we can only read descriptions and letters written in English.',
+    addLetterPhoto: 'Add a photo of a letter',
+    unreadablePhoto:
+      "We couldn't read that photo. Try again, closer and with more light.",
+    readFailed: "We couldn't read that photo. Try again with more light.",
+    reading: (percent: number) => `Reading… ${percent}%`,
+    privacy: 'Nothing you type or add leaves this device.',
+    unsorted: "We can't tell what this is about yet. Add more, or pick below.",
+    noGuide: 'No guide for this yet.',
+    counselorLink: 'Talk to a Rent Board counselor',
+    orSearch: 'Or search all issues',
+    photoTitle: 'Got a letter from your landlord?',
+    photoText:
+      "Take a photo and we'll fill in what it says. It's read on this device and never uploaded.",
+    addPhoto: 'Add a photo',
+    noAnswersFound:
+      "We didn't find any answers in that photo. Fill them in below.",
+    fromLetterTitle: 'From your letter. Is this right?',
+    missing: 'missing',
+    changeAnswer: 'Change an answer',
+    questionsLeft: (n: number) =>
+      n === 1 ? 'Just 1 question left' : `Just ${n} questions left`,
+  },
+  timeline: {
+    late: (n: number) =>
+      `Your landlord is ${n === 1 ? '1 day' : `${n} days`} late.`,
+    passed: (n: number) =>
+      `The deadline passed ${n === 1 ? '1 day' : `${n} days`} ago.`,
+    dueToday: "Today is your landlord's deadline.",
+    left: (n: number) =>
+      `Your landlord has ${n === 1 ? '1 day' : `${n} days`} left.`,
+    today: 'Today',
   },
   notFound: {
     title: 'Not found.',

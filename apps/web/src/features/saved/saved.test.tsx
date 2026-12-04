@@ -140,3 +140,23 @@ it('keeps several cases, even of one problem, and deletes only one', async () =>
   expect(screen.getByText(/November 1/)).toBeVisible();
   expect(sessionStorage.getItem(KEY)).not.toContain('October 1');
 });
+
+it('answers a question on the plan for that case only', async () => {
+  const id = fixtureGuidedIssue.id;
+  const first = { moveOutDate: moveOut(10) };
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      complaint: '',
+      answers: { [id]: first, [`${id}~2`]: { moveOutDate: moveOut(40) } },
+      fromLetter: {},
+      started: {},
+    }),
+  );
+  render(<App issues={fixtureIssues} />);
+  await go(`#/issues/${id}~2/plan`);
+  fireEvent.click(screen.getAllByRole('button', { name: 'No' })[0]!);
+  const { answers } = JSON.parse(localStorage.getItem(KEY)!);
+  expect(answers[id]).toEqual(first);
+  expect(Object.keys(answers[`${id}~2`])).toHaveLength(2);
+});

@@ -46,7 +46,8 @@ export function ActionPlanPage({
 }: ActionPlanPageProps) {
   const { t, locale } = useI18n();
   const lang = contentLang(contentStatus);
-  const [letter, setLetter] = useState(plan.letter ?? '');
+  const [edited, setLetter] = useState<string>();
+  const letter = edited ?? plan.letter ?? '';
   const [checked, setChecked] = useState<Set<string>>(() => new Set());
   const [letterStatus, setLetterStatus] = useState<CopyStatus>('idle');
   const [planStatus, setPlanStatus] = useState<CopyStatus>('idle');

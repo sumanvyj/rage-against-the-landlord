@@ -52,7 +52,8 @@ export function SavedCases({
   store: Store;
   today: string;
 }) {
-  const t = useI18n().t.saved;
+  const { t: messages, locale } = useI18n();
+  const t = messages.saved;
   const { answers, started } = store.saved;
   const cases = Object.keys(answers).flatMap((id) => {
     const issue = issues.find((i) => i.id === issueIdOf(id));
@@ -74,10 +75,9 @@ export function SavedCases({
             {started[id] && <p className="saved-words">{started[id]}</p>}
             {timeline && deadline && (
               <p>
-                <strong>{deadlineText(timeline)}</strong> {deadline.label}:{' '}
-                {formatDate(deadline.date)}.
-                {!timeline.confirmed &&
-                  ' Not confirmed yet: finish your answers to check.'}
+                <strong>{deadlineText(messages, timeline)}</strong>{' '}
+                {deadline.label}: {formatDate(deadline.date, locale)}.
+                {!timeline.confirmed && ` ${t.unconfirmed}`}
               </p>
             )}
             <div className="actions">
@@ -85,7 +85,7 @@ export function SavedCases({
                 className="button button-primary"
                 href={hrefFor({ name: 'plan', id })}
               >
-                Open my plan
+                {t.openPlan}
               </a>
               {timeline && deadline && timeline.daysLate < 0 && (
                 <a
@@ -93,7 +93,7 @@ export function SavedCases({
                   href={calendarLink(deadline.date, deadline.label)}
                   download="deadline.ics"
                 >
-                  Add deadline to calendar
+                  {t.addToCalendar}
                 </a>
               )}
               <button

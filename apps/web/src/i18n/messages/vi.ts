@@ -134,6 +134,9 @@ export const vi: Messages = {
       `Chúng tôi cần thêm thông tin để biết sự bảo vệ này có được áp dụng hay không. Vui lòng trả lời: ${labels.join('; ')}.`,
   },
   saved: {
+    openPlan: 'Mở kế hoạch của tôi',
+    addToCalendar: 'Thêm hạn chót vào lịch',
+    unconfirmed: 'Chưa được xác nhận: hãy trả lời hết các câu hỏi để kiểm tra.',
     myCases: 'Các vụ việc của quý vị',
     addCase: 'Thêm vụ việc khác',
     deleteCase: 'Xóa vụ việc này',
@@ -155,6 +158,42 @@ export const vi: Messages = {
     deleted: 'Đã xóa. Trang này không còn câu trả lời nào của quý vị.',
     deleteFailed:
       'Trình duyệt đã chặn việc xóa. Hãy xóa dữ liệu của trang này trong phần cài đặt trình duyệt.',
+  },
+  reader: {
+    complaintPlaceholder:
+      'Hãy kể cho chúng tôi mọi chuyện bằng tiếng Anh. Ví dụ: I moved out October 15 and they still have my $2,400 deposit. There was mold too.',
+    englishOnly:
+      'Hiện tại chúng tôi chỉ đọc được phần mô tả và thư viết bằng tiếng Anh.',
+    addLetterPhoto: 'Thêm ảnh chụp lá thư',
+    unreadablePhoto:
+      'Chúng tôi không đọc được ảnh đó. Quý vị hãy thử lại, chụp gần hơn và ở nơi có nhiều ánh sáng hơn.',
+    readFailed:
+      'Chúng tôi không đọc được ảnh đó. Quý vị hãy thử lại ở nơi có nhiều ánh sáng hơn.',
+    reading: (percent: number) => `Đang đọc… ${percent}%`,
+    privacy:
+      'Mọi nội dung quý vị nhập hoặc thêm vào đều không rời khỏi thiết bị này.',
+    unsorted:
+      'Chúng tôi chưa xác định được vấn đề này là gì. Quý vị hãy thêm thông tin, hoặc chọn ở bên dưới.',
+    noGuide: 'Hiện chưa có hướng dẫn cho vấn đề này.',
+    counselorLink: 'Nói chuyện với chuyên viên tư vấn của Ủy ban Thuê nhà',
+    orSearch: 'Hoặc tìm trong tất cả các vấn đề',
+    photoTitle: 'Quý vị có nhận được thư từ chủ nhà không?',
+    photoText:
+      'Hãy chụp ảnh và chúng tôi sẽ điền những gì trong thư. Ảnh được đọc ngay trên thiết bị này và không bao giờ được tải lên.',
+    addPhoto: 'Thêm ảnh',
+    noAnswersFound:
+      'Chúng tôi không tìm thấy câu trả lời nào trong ảnh đó. Quý vị hãy điền ở bên dưới.',
+    fromLetterTitle: 'Từ lá thư của quý vị. Thông tin này có đúng không?',
+    missing: 'còn thiếu',
+    changeAnswer: 'Thay đổi câu trả lời',
+    questionsLeft: (n: number) => `Chỉ còn ${n} câu hỏi`,
+  },
+  timeline: {
+    late: (n: number) => `Chủ nhà của quý vị đã trễ hạn ${n} ngày.`,
+    passed: (n: number) => `Thời hạn đã qua ${n} ngày.`,
+    dueToday: 'Hôm nay là hạn chót của chủ nhà.',
+    left: (n: number) => `Chủ nhà của quý vị còn ${n} ngày.`,
+    today: 'Hôm nay',
   },
   notFound: {
     title: 'Không tìm thấy.',

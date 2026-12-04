@@ -6,6 +6,7 @@
 // checkedOn date; agency quotes come from CA AG, CA Courts and SF Rent Board.
 
 import type { LegalSource, TenantIssue } from '../types.ts';
+import { agTenantsResource, pageSource } from './sources.ts';
 
 const CHECKED_ON = '2026-12-03';
 
@@ -686,7 +687,259 @@ const depositInterestUnpaid: TenantIssue = {
   ],
 };
 
+// --- Informational deposit issues (all from Civ. Code §1950.5) ---
+
+const civSecurityDefinition = civ1950_5(
+  'civ-1950.5-b',
+  '(b)',
+  '“security” means any payment, fee, deposit, or charge',
+);
+
+const civNonrefundable = civ1950_5(
+  'civ-1950.5-n',
+  '(n)',
+  'A lease or rental agreement shall not contain a provision characterizing any security as “nonrefundable.”',
+);
+
+const civCarpet = civ1950_5(
+  'civ-1950.5-e2c',
+  '(e)(2)(C)',
+  'The landlord shall not require a tenant to pay for, or assert a claim against the tenant or the security for, professional carpet cleaning or other professional cleaning services, unless reasonably necessary to return the premises to the condition it was in at the inception of tenancy, exclusive of ordinary wear and tear.',
+);
+
+const civInspection = civ1950_5(
+  'civ-1950.5-f1',
+  '(f)(1)',
+  'the landlord shall notify the tenant in writing of the tenant’s option to request an initial inspection and of the tenant’s right to be present at the inspection.',
+);
+
+const civInspectionTiming = civ1950_5(
+  'civ-1950.5-f1-timing',
+  '(f)(1)',
+  'At a reasonable time, but no earlier than two weeks before the termination or the end of lease date, the landlord, or an agent of the landlord, shall, upon the request of the tenant, make an initial inspection of the premises',
+);
+
+const civInspectionStatement = civ1950_5(
+  'civ-1950.5-f2',
+  '(f)(2)',
+  'Based on the inspection, the landlord shall give the tenant an itemized statement specifying repairs or cleanings that are proposed to be the basis of any deductions from the security',
+);
+
+const civInspectionLimit = civ1950_5(
+  'civ-1950.5-f4',
+  '(f)(4)',
+  'the landlord shall not use the security for deductions for repairs or cleanings that are not identified in the itemized statement described in paragraph (2).',
+);
+
+const agDepositNames = pageSource(
+  'oag-deposit-names',
+  'CA',
+  'https://oag.ca.gov/tenants',
+  'California Attorney General: Tenants’ Rights',
+  'Cal. Civ. Code § 1950.5 (as summarized by the Attorney General)',
+  'A security deposit, which some landlords call a “pet deposit,” “move-in fee,” “cleaning fee,” “damage deposit,” or other term, is money that a landlord can hold during a tenancy.',
+);
+
+const nonrefundableDeposit: TenantIssue = {
+  id: 'deposit-nonrefundable',
+  category: 'deposits',
+  jurisdiction: 'CA',
+  title: 'My lease says part of my deposit is “nonrefundable”',
+  shortDescription:
+    'California leases can’t call any security deposit or fee “nonrefundable.”',
+  summary:
+    'In California, a lease or rental agreement cannot call any part of a security deposit “nonrefundable.” Security includes any payment, fee or charge collected at the start of the tenancy to cover things like unpaid rent, damage or cleaning, no matter what it is called. After you move out, those amounts can only be kept for allowed purposes, with an itemized statement.',
+  keywords: [
+    'nonrefundable',
+    'non-refundable',
+    'cleaning fee',
+    'pet deposit',
+    'move-in fee',
+    'deposit',
+  ],
+  workflow: 'information',
+  eligibility: [
+    'You rent a home in California and paid a deposit or fee at the start of your tenancy.',
+  ],
+  exceptions: [
+    'A landlord can still keep amounts reasonably necessary for unpaid rent, damage beyond ordinary wear and tear, or cleaning, as long as they are itemized.',
+  ],
+  sources: [
+    civNonrefundable,
+    civSecurityDefinition,
+    agDepositNames,
+    civDeadline,
+  ],
+  questions: [],
+  eligibilityRules: [],
+  actionSteps: [
+    {
+      title: 'Know that the clause doesn’t hold',
+      description:
+        'A lease cannot label any security as nonrefundable. That includes fees collected at move-in that work as security, such as cleaning fees or pet deposits.',
+      sourceIds: ['civ-1950.5-n', 'oag-deposit-names'],
+    },
+    {
+      title: 'Expect an itemized statement when you move out',
+      description:
+        'No later than 21 calendar days after you move out, your landlord must return what’s left and itemize anything kept.',
+      sourceIds: ['civ-1950.5-h1'],
+    },
+  ],
+  evidenceChecklist: [
+    'Your lease showing the “nonrefundable” clause',
+    'Receipts for every fee and deposit you paid at move-in',
+  ],
+  escalationResources: [agTenantsResource, smallClaimsResource],
+};
+
+const deductionsWearAndTear: TenantIssue = {
+  id: 'deposit-unfair-deductions',
+  category: 'deposits',
+  jurisdiction: 'CA',
+  title: 'My landlord took money from my deposit for normal wear and tear',
+  shortDescription:
+    'Landlords can’t charge your deposit for ordinary wear and tear or problems that were there before you moved in.',
+  summary:
+    'A landlord may use a security deposit only for unpaid rent, damage beyond ordinary wear and tear, cleaning needed to return the unit to how clean it was when you moved in, and certain items covered by your lease. They cannot charge for ordinary wear and tear, for damage that existed before your tenancy, or for professional carpet or other cleaning unless it is reasonably necessary. Deductions must be itemized, and you can ask for receipts and photos within 14 days of getting the statement. If a court finds a deposit was kept in bad faith, it may award up to twice the deposit in addition to actual damages.',
+  keywords: [
+    'wear and tear',
+    'deductions',
+    'carpet cleaning',
+    'painting',
+    'cleaning fee',
+    'deposit deductions',
+    'damage',
+  ],
+  workflow: 'information',
+  eligibility: [
+    'You moved out of a California rental and received an itemized statement of deductions.',
+  ],
+  exceptions: [
+    'Landlords can deduct for damage beyond ordinary wear and tear caused by you or your guests, and for cleaning needed to return the unit to its move-in level of cleanliness.',
+    'Receipts are not required when repair and cleaning deductions total $125 or less, unless you ask for them within 14 days.',
+  ],
+  sources: [
+    civWearAndTear,
+    civCarpet,
+    civReceipts,
+    civPhotos,
+    civBadFaith,
+    civSmallClaims,
+  ],
+  questions: [],
+  eligibilityRules: [],
+  actionSteps: [
+    {
+      title: 'Go through each deduction',
+      description:
+        'Mark any charge for ordinary wear and tear (for example, light scuffs or worn carpet from normal use) or for problems that existed when you moved in. Those can’t be deducted.',
+      sourceIds: ['civ-1950.5-e2'],
+    },
+    {
+      title: 'Question professional cleaning charges',
+      description:
+        'Professional carpet or other cleaning can only be charged if it’s reasonably necessary to return the unit to its move-in condition, not counting ordinary wear and tear.',
+      sourceIds: ['civ-1950.5-e2c'],
+    },
+    {
+      title: 'Ask for receipts and photos within 14 days',
+      description:
+        'Within 14 calendar days of receiving the statement, ask in writing for the bills, invoices or receipts and the photos for each deduction. The landlord must send them within 14 days of your request.',
+      sourceIds: ['civ-1950.5-h5', 'civ-1950.5-h2d'],
+    },
+    {
+      title: 'Dispute in writing, then consider small claims',
+      description:
+        'Write to your landlord listing the deductions you dispute and why. If you can’t resolve it, a deposit claim may be brought in small claims court, where a court may award up to twice the deposit for bad-faith retention.',
+      sourceIds: ['civ-1950.5-o', 'civ-1950.5-m'],
+    },
+  ],
+  evidenceChecklist: [
+    'The itemized statement and any refund check',
+    'Your move-in and move-out photos or video',
+    'Any move-in checklist or inspection report',
+    'Receipts and photos the landlord sends',
+    'Copies of your written dispute, with dates',
+  ],
+  escalationResources: [smallClaimsResource, agTenantsResource],
+};
+
+const preMoveOutInspection: TenantIssue = {
+  id: 'deposit-pre-move-out-inspection',
+  category: 'deposits',
+  jurisdiction: 'CA',
+  title: 'I’m moving out and want to protect my deposit',
+  shortDescription:
+    'You can ask for an inspection before you move out, so you have a chance to fix problems first.',
+  summary:
+    'When you or your landlord give notice to end the tenancy, your landlord must tell you in writing that you can ask for an initial inspection and be present for it. If you ask, the inspection happens no earlier than two weeks before you move out. The landlord then gives you an itemized list of proposed repairs or cleaning, and you can fix those items before you leave. Generally, the landlord can’t later deduct for repairs or cleaning that weren’t on that list, unless they were hidden by your belongings or happened after the inspection.',
+  keywords: [
+    'move out',
+    'moving out',
+    'inspection',
+    'pre-move-out',
+    'walk-through',
+    'walkthrough',
+    'protect deposit',
+  ],
+  workflow: 'information',
+  eligibility: [
+    'You rent a home in California and you or your landlord have given notice to end the tenancy (or your lease is ending).',
+  ],
+  exceptions: [
+    'The landlord can still deduct for items that were hidden by your belongings during the inspection, or for damage that happens after it.',
+    'These inspection rules don’t apply to certain evictions for unpaid rent or lease violations.',
+  ],
+  sources: [
+    civInspection,
+    civInspectionTiming,
+    civInspectionStatement,
+    civInspectionLimit,
+    civPhotos,
+  ],
+  questions: [],
+  eligibilityRules: [],
+  actionSteps: [
+    {
+      title: 'Request an initial inspection in writing',
+      description:
+        'Ask your landlord for an initial inspection and say you want to be present. It can happen no earlier than two weeks before you move out.',
+      sourceIds: ['civ-1950.5-f1', 'civ-1950.5-f1-timing'],
+    },
+    {
+      title: 'Get the itemized list and fix what you can',
+      description:
+        'After the inspection the landlord must give you an itemized statement of proposed repairs or cleaning. You can fix those items before you move out to avoid deductions.',
+      sourceIds: ['civ-1950.5-f2'],
+    },
+    {
+      title: 'Keep the list',
+      description:
+        'Generally, the landlord can’t later deduct for repairs or cleaning that weren’t on that list.',
+      sourceIds: ['civ-1950.5-f4'],
+    },
+    {
+      title: 'Take your own photos',
+      description:
+        'Photograph or video every room when you return the keys. Landlords must also take photos before deducting for repairs or cleaning.',
+      sourceIds: ['civ-1950.5-h2d'],
+    },
+  ],
+  evidenceChecklist: [
+    'Your written request for an initial inspection',
+    'The landlord’s itemized list from the inspection',
+    'Receipts for any repairs or cleaning you did',
+    'Dated photos or video of every room at move-out',
+    'Your forwarding address, given in writing',
+  ],
+  escalationResources: [agTenantsResource, smallClaimsResource],
+};
+
 export const depositIssues: TenantIssue[] = [
   depositNotReturned,
   depositInterestUnpaid,
+  nonrefundableDeposit,
+  deductionsWearAndTear,
+  preMoveOutInspection,
 ];

@@ -129,6 +129,9 @@ export const zhHant: Messages = {
       `我們需要更多資料，才能判斷此保障是否適用。請回答：${labels.join('；')}。`,
   },
   saved: {
+    openPlan: '開啟我的計畫',
+    addToCalendar: '將期限加入行事曆',
+    unconfirmed: '尚未確認：請完成您的答案以便核對。',
     myCases: '您的個案',
     addCase: '新增另一個個案',
     deleteCase: '刪除這個個案',
@@ -146,6 +149,37 @@ export const zhHant: Messages = {
     confirm: '要刪除您的所有個案和答案嗎？此操作無法復原。',
     deleted: '已刪除。本網站沒有保留您的任何答案。',
     deleteFailed: '您的瀏覽器阻止了刪除。請在瀏覽器設定中清除本網站的資料。',
+  },
+  reader: {
+    complaintPlaceholder:
+      '請用英文把情況全部告訴我們，例如：I moved out October 15 and they still have my $2,400 deposit. There was mold too.',
+    englishOnly: '目前我們只能讀取以英文書寫的描述和信件。',
+    addLetterPhoto: '加入信件照片',
+    unreadablePhoto:
+      '我們無法讀取這張照片。請靠近一點，並在光線較充足的地方再試一次。',
+    readFailed: '我們無法讀取這張照片。請在光線較充足的地方再試一次。',
+    reading: (percent: number) => `讀取中… ${percent}%`,
+    privacy: '您輸入或加入的任何內容都不會離開這部裝置。',
+    unsorted: '我們還無法判斷這與哪類問題有關。請補充更多內容，或在下方選擇。',
+    noGuide: '目前還沒有這方面的指南。',
+    counselorLink: '聯絡租務委員會輔導員',
+    orSearch: '或搜尋所有問題',
+    photoTitle: '收到房東的信件嗎？',
+    photoText:
+      '拍一張照片，我們會根據內容填寫答案。照片只在這部裝置上讀取，絕不會上傳。',
+    addPhoto: '加入照片',
+    noAnswersFound: '我們在這張照片中找不到任何答案。請在下方填寫。',
+    fromLetterTitle: '以下內容取自您的信件。是否正確？',
+    missing: '缺少',
+    changeAnswer: '修改答案',
+    questionsLeft: (n: number) => `只剩 ${n} 個問題`,
+  },
+  timeline: {
+    late: (n: number) => `您的房東已逾期 ${n} 天。`,
+    passed: (n: number) => `期限已過了 ${n} 天。`,
+    dueToday: '今天是房東的期限。',
+    left: (n: number) => `您的房東還有 ${n} 天。`,
+    today: '今天',
   },
   notFound: {
     title: '找不到。',
