@@ -16,6 +16,7 @@ export const zhHant: Messages = {
     disclaimerChecked: (date: string) => `資料來源已於 ${date} 核對。`,
   },
   content: {
+    draft: '草稿：此指南的資料來源尚未經人工核實。僅在開發環境中顯示。',
     englishOnly:
       '此法律資訊目前只有英文版本。翻譯必須先經過真人審閱，我們才會顯示。',
     unreviewed: '機器翻譯，尚未經過審閱。只在開發環境中顯示；請查看英文原文。',
@@ -33,6 +34,9 @@ export const zhHant: Messages = {
     harassment: '騷擾與被鎖在門外',
   },
   discovery: {
+    draftBadge: '草稿',
+    comingSoonTitle: '即將推出',
+    comingSoon: '我們正在根據法律核實首批指南，請稍後再來查看。',
     heroLine1: '認識您的權利。',
     heroLine2: '讓權利發揮作用。',
     tagline: '您的房東有律師。您有我們。',

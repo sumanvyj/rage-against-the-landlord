@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { Category, TenantIssue } from '@ratl/shared';
 import { useI18n } from '../../i18n/I18nProvider.tsx';
+import { isVerified } from '../../lib/catalog.ts';
 import { CATEGORIES, CATEGORY_ICONS, searchIssues } from './categories.ts';
 
 export interface DiscoveryPageProps {
@@ -31,15 +32,33 @@ export function DiscoveryPage({ issues, onSelectIssue }: DiscoveryPageProps) {
   const featured = issues.filter((i) => i.workflow === 'guided').slice(0, 3);
   const filtering = query.trim() !== '' || category !== null;
 
+  const hero = (
+    <>
+      <h1 className="hero-title">
+        {t.discovery.heroLine1}
+        <br />
+        <span className="accent">{t.discovery.heroLine2}</span>
+      </h1>
+      <p className="hero-tagline">{t.discovery.tagline}</p>
+    </>
+  );
+
+  if (issues.length === 0) {
+    return (
+      <div className="discovery">
+        <section className="hero">{hero}</section>
+        <section className="callout">
+          <h2>{t.discovery.comingSoonTitle}</h2>
+          <p>{t.discovery.comingSoon}</p>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="discovery">
       <section className="hero">
-        <h1 className="hero-title">
-          {t.discovery.heroLine1}
-          <br />
-          <span className="accent">{t.discovery.heroLine2}</span>
-        </h1>
-        <p className="hero-tagline">{t.discovery.tagline}</p>
+        {hero}
         <label className="search">
           <span className="search-label">{t.discovery.searchLabel}</span>
           <input
@@ -127,6 +146,11 @@ function IssueList({
               <span className={`badge badge-${issue.jurisdiction}`}>
                 {t.jurisdiction[issue.jurisdiction]}
               </span>
+              {!isVerified(issue) && (
+                <span className="badge badge-draft">
+                  {t.discovery.draftBadge}
+                </span>
+              )}
               {issue.workflow === 'urgent' && (
                 <span className="badge badge-urgent">
                   {t.discovery.urgentBadge}

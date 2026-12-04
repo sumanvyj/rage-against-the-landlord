@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fixtureGuidedIssue,
   fixtureGuidedServicesIssue,
+  fixtureIssues,
   type TenantIssue,
 } from '@ratl/shared';
 import { App } from '../App.tsx';
@@ -98,7 +99,7 @@ describe('App in Spanish', () => {
   it('translates the UI and switches language from the header', () => {
     render(
       <I18nProvider initialLocale="es">
-        <App />
+        <App issues={fixtureIssues} />
       </I18nProvider>,
     );
     expect(document.documentElement.lang).toBe('es');
@@ -117,7 +118,7 @@ describe('App in Spanish', () => {
   it('keeps the letter in English and shows a translated copy', async () => {
     render(
       <I18nProvider initialLocale="es">
-        <App />
+        <App issues={fixtureIssues} />
       </I18nProvider>,
     );
     await go(`#/issues/${fixtureGuidedIssue.id}/intake`);

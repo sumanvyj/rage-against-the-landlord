@@ -9,7 +9,7 @@ import {
   ResourceList,
   SourceList,
 } from '../discovery/IssueDetailPage.tsx';
-import { ContentNotice } from '../discovery/Layout.tsx';
+import { ContentNotice, DraftNotice } from '../discovery/Layout.tsx';
 import { copyText } from './copy.ts';
 import './resolution.css';
 
@@ -79,6 +79,7 @@ export function ActionPlanPage({
         {issue.title}
       </p>
       <ContentNotice status={contentStatus} />
+      <DraftNotice issue={issue} />
 
       <section className={`status status-${TONE[plan.applicability]}`}>
         <h2>{t.plan.applicability[plan.applicability]}</h2>

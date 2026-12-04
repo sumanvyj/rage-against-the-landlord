@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { LOCALES, type Locale } from '@ratl/shared';
+import { LOCALES, type Locale, type TenantIssue } from '@ratl/shared';
+import { isVerified } from '../../lib/catalog.ts';
 import { LOCALE_NAMES, useI18n } from '../../i18n/I18nProvider.tsx';
 import { disclaimerText, METHODOLOGY_URL } from '../../lib/disclaimer.ts';
 import './discovery.css';
@@ -63,4 +64,11 @@ export function ContentNotice({
   if (status === 'unreviewed')
     return <p className="notice notice-warning">{t.content.unreviewed}</p>;
   return null;
+}
+
+/** Shown on draft issues (sources not yet human-verified; development only). */
+export function DraftNotice({ issue }: { issue: TenantIssue }) {
+  const { t } = useI18n();
+  if (isVerified(issue)) return null;
+  return <p className="notice notice-warning">{t.content.draft}</p>;
 }

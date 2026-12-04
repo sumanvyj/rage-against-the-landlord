@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  fixtureIssues,
   generateActionPlan,
+  tenantIssues,
   type Answers,
   type TenantIssue,
 } from '@ratl/shared';
@@ -12,6 +12,7 @@ import { ActionPlanPage } from './features/resolution/ActionPlanPage.tsx';
 import { IntakePage } from './features/resolution/IntakePage.tsx';
 import { useI18n } from './i18n/I18nProvider.tsx';
 import { localizeExplanation, localizeIssue } from './i18n/localizeIssue.ts';
+import { visibleIssues } from './lib/catalog.ts';
 import {
   hrefFor,
   navigate,
@@ -20,9 +21,9 @@ import {
   type Route,
 } from './lib/routing.ts';
 
-// TODO(integration): switch to `tenantIssues` (hiding issues with any
-// 'ai-only' source) once the legal catalog workstream lands real data.
-const ISSUES: TenantIssue[] = fixtureIssues;
+// Production shows only issues whose sources a person has verified;
+// development also shows drafts, labelled as such.
+const ISSUES: TenantIssue[] = visibleIssues(tenantIssues, import.meta.env.DEV);
 
 // Unreviewed (AI-only) translations are shown in development only.
 const SHOW_UNREVIEWED = import.meta.env.DEV;

@@ -17,6 +17,8 @@ export const vi: Messages = {
       `Các nguồn đã được kiểm tra vào ngày ${date}.`,
   },
   content: {
+    draft:
+      'Bản nháp: nguồn tham khảo của hướng dẫn này chưa được người kiểm tra. Chỉ hiển thị trong môi trường phát triển.',
     englishOnly:
       'Hiện tại, thông tin pháp lý này chỉ có bằng tiếng Anh. Chúng tôi chỉ hiển thị bản dịch sau khi đã có người xem xét.',
     unreviewed:
@@ -35,6 +37,10 @@ export const vi: Messages = {
     harassment: 'Quấy rối & khóa cửa không cho vào nhà',
   },
   discovery: {
+    draftBadge: 'Bản nháp',
+    comingSoonTitle: 'Sắp ra mắt',
+    comingSoon:
+      'Chúng tôi đang đối chiếu các hướng dẫn đầu tiên với luật. Quý vị vui lòng quay lại sau.',
     heroLine1: 'Hiểu rõ quyền của quý vị.',
     heroLine2: 'Hãy sử dụng các quyền đó.',
     tagline: 'Chủ nhà của quý vị có luật sư. Quý vị có chúng tôi.',

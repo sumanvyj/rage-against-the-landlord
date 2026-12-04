@@ -17,6 +17,8 @@ export const fil: Messages = {
       `Sinuri ang mga sanggunian noong ${date}.`,
   },
   content: {
+    draft:
+      'Draft: Hindi pa nasusuri ng isang tao ang mga sanggunian ng gabay na ito. Ipinapakita lamang sa development.',
     englishOnly:
       'Sa ngayon, available lamang sa Ingles ang legal na impormasyong ito. Nagpapakita lamang kami ng mga pagsasalin pagkatapos itong suriin ng isang tao.',
     unreviewed:
@@ -35,6 +37,10 @@ export const fil: Messages = {
     harassment: 'Panliligalig at lockout',
   },
   discovery: {
+    draftBadge: 'Draft',
+    comingSoonTitle: 'Malapit na',
+    comingSoon:
+      'Sinusuri pa namin ang aming mga unang gabay batay sa batas. Bumalik kayo sa lalong madaling panahon.',
     heroLine1: 'Alamin ang inyong mga karapatan.',
     heroLine2: 'Ipaglaban ang mga ito.',
     tagline: 'May mga abogado ang landlord ninyo. Kami ang kakampi ninyo.',
