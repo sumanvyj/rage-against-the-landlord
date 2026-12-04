@@ -116,26 +116,56 @@ docs/
 
 Each parallel coding session owns specific files. Avoid modifying files assigned to another session.
 
+## Workstreams
+
+Two people drive this, one per workstream. Each may run several AI coding sessions inside their workstream.
+
+The shared contract (Task A) is **done and committed on main**: `packages/shared/src/types.ts`, `validate.ts`, `fixtures.ts`, the catalog and engine placeholders, `main.tsx` and `tokens.css`. Both workstreams build against it from the start.
+
+### Workstream 1 — Legal catalog (offline research job)
+
+Turns SF and California tenant law into catalog data at development time. Nothing here runs in the browser except the data it produces.
+
+- Owns Task B (B1 and B2 can run as two parallel AI sessions): `packages/shared/src/catalog/**` and `docs/methodology.md`.
+- Verifies sources by hand (`verifiedBy: 'human'`, matching quotes) and works through "Legal points to check".
+- Keeps `pnpm test` green: `catalog/catalog.test.ts` runs `validateIssues()` over the real catalog, so broken references fail fast.
+- Supervises the app for legal accuracy: reviews the disclaimer, letter templates as rendered, and applicability wording, and owns the legal checks in Task H.
+- May contribute elsewhere in the repo when asked by the app workstream, e.g. fixing copy or wording.
+
+### Workstream 2 — App
+
+Builds everything that runs in the browser, using `fixtureIssues` / `fixturePlans` until the real catalog lands.
+
+- Owns Tasks C, D, E, F, G, and H (demo prep and deploy).
+- The engine (Task E) is here because it runs at runtime; it implements the algorithm in Task A over whatever the catalog provides.
+- Swapping fixtures for the real catalog is one line in App.tsx: `fixtureIssues` → `tenantIssues`.
+
+### Changing the contract
+
+`types.ts` and `validate.ts` are the hand-off between the two workstreams. Change them only when both people agree, in a small commit of its own on main that updates `fixtures.ts` to match, so both sides pick it up with one rebase.
+
 ## Timeline
 
-| Time    | Work                                                                             |
-| ------- | -------------------------------------------------------------------------------- |
-| T+0–15  | Tasks A and F. Task A is time-boxed and merged by T+15.                          |
-| T+15–55 | Tasks B1, B2, C, D, E in parallel against Task A's contracts and fixtures.       |
-| T+30    | Task G starts App.tsx and routing against the fixtures, without waiting for B–F. |
-| T+55    | Feature freeze.                                                                  |
-| T+55–75 | Integration (Task G).                                                            |
-| T+75–90 | QA, demo prep and final deploy (Task H).                                         |
+| Time    | Workstream 1 — Legal catalog                                      | Workstream 2 — App                                |
+| ------- | ----------------------------------------------------------------- | ------------------------------------------------- |
+| Done    | Task A (shared contract and fixtures) is on main.                 | Task A (shared contract and fixtures) is on main. |
+| T+0–40  | B1 deposits + interest, B2 housing services, in parallel.         | C, D, E against fixtures; F deploys the scaffold. |
+| T+40–55 | Human verification of sources; Priority 2 entries if time allows. | G wires App.tsx and routing against fixtures.     |
+| T+55    | Feature freeze. Catalog merged to main.                           | Feature freeze.                                   |
+| T+55–75 | Review rendered letters and wording in the app; fix catalog data. | G swaps in `tenantIssues`, integrates, deploys.   |
+| T+75–90 | Legal checks in Task H.                                           | Demo checks in Task H, final deploy.              |
 
 ---
 
 ## Task A — Shared contracts and fixtures
 
+Status: **Done.** Committed on main. This section documents what's there.
+
 Priority: P0
 
 Dependencies: None
 
-Complete and merge this task before starting the feature sessions. Time-box: merged by T+15.
+Beyond the items below, Task A also added `packages/shared/src/validate.ts`: `validateIssues(issues)` returns a list of problems (unknown question or source IDs, letter placeholders with no question, missing `tenantName`/`landlordName`/`unitAddress` on guided issues, bad dates, missing quotes). `fixtures.test.ts` and `catalog/catalog.test.ts` run it. Fixtures also export `fixtureAnswers` (partial answers for the guided deposit fixture, with `landlordName` deliberately missing) and the `UNSURE` constant.
 
 Owns:
 
@@ -352,7 +382,7 @@ This is the core AI research component. It is split across two parallel sessions
 
 - **B1** owns `packages/shared/src/catalog/deposits.ts`: workflows 1 (§1950.5) and 3 (Chapter 49 interest).
 - **B2** owns `packages/shared/src/catalog/housingServices.ts` (workflow 2, §10.10) and `docs/methodology.md`.
-- `catalog/index.ts` concatenates every catalog file into `tenantIssues`. B1 creates it at the start, with the imports for both files.
+- `catalog/index.ts` concatenates every catalog file into `tenantIssues`. It already exists (empty) from Task A. B1 adds the imports for both `deposits.ts` and `housingServices.ts` at the start, so B2 never edits it.
 - Each session adds Priority 2 entries (in `rent.ts`, `repairs.ts`, `privacy.ts`, `harassment.ts`; claim one before starting it) only after its guided workflows pass verification.
 
 Research sessions need web fetch access. Without it the agent will cite from memory, which is the main way fake citations get in.
@@ -800,17 +830,16 @@ Do not begin stretch features until the core demo works.
 
 ## Parallel coding session protocol
 
-- Follow the Timeline above. Start Tasks A and F immediately.
-- Merge Task A (by T+15) before branching Tasks B1, B2, C, D, and E.
+- Follow the Timeline above. Task A is already on main; branch every session from main.
 - Each session may modify only its assigned files and colocated tests.
-- Do not change shared interfaces without coordinating with the integration lead.
+- Do not change `types.ts` or `validate.ts` without agreement from both workstreams (see "Changing the contract").
 - Do not independently install dependencies or edit lockfiles.
 - Use fixtures to test features while parallel branches are incomplete.
 - Commit small, focused changes.
 - Run `pnpm format` before every commit, so integration doesn't inherit formatting noise.
 - Report tests run, incomplete work, assumptions, and integration requirements.
 - Do not wait for unrelated sessions to finish.
-- Integration lead owns final wiring and merges.
+- The app workstream owns final wiring, merges and deploys. The catalog workstream merges its own `catalog/**` changes to main once `pnpm test` passes.
 
 ## Hackathon pitch
 
