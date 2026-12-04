@@ -2,6 +2,7 @@
 // Every issue must pass validateIssues() (see catalog.test.ts).
 
 import type { TenantIssue } from '../types.ts';
+import { commonProblemIssues } from './common-problems.ts';
 import { depositIssues } from './deposits.ts';
 import { entryLockoutIssues } from './entry-lockout.ts';
 import { repairsRentIssues } from './repairs-rent.ts';
@@ -12,4 +13,5 @@ export const tenantIssues: TenantIssue[] = [
   ...housingServicesIssues,
   ...repairsRentIssues,
   ...entryLockoutIssues,
+  ...commonProblemIssues,
 ];
