@@ -1,0 +1,16 @@
+{
+  "name": "punk-suman-wil",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@8.8.0",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "typecheck": "turbo run typecheck"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13",
+    "typescript": "^7.0.2"
+  }
+}

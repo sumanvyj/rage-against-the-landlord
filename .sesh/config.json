@@ -1,5 +1,5 @@
 {
-  "setup": "if [ -f package.json ]; then CI=true pnpm install --prefer-offline; fi",
+  "setup": "CI=true pnpm install --frozen-lockfile --prefer-offline",
   "copy": [".env", ".env.local"],
   "ports": 1
 }
