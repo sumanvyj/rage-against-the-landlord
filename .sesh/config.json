@@ -1,0 +1,5 @@
+{
+  "setup": "if [ -f package.json ]; then CI=true pnpm install --prefer-offline; fi",
+  "copy": [".env", ".env.local"],
+  "ports": 1
+}
