@@ -3,7 +3,9 @@
 //
 // DRAFT: every source is 'ai-only' until a human opens the URL and matches the
 // quote. §37.2 quotes were copied from amlegal in a browser on the checkedOn
-// date. Rent Board Rule §10.10 is not on amlegal and is still to be added.
+// date; Rent Board Rule §10.10 from the sf.gov Rules page (Part X, dated
+// Aug 13, 2024), checked identical to the current complete Rules PDF
+// (625_RR_Complete_1-13-26.pdf, pp. Part X-1 to X-2).
 
 import type { LegalSource, TenantIssue } from '../types.ts';
 
@@ -47,7 +49,46 @@ const ordinance = (
   quote,
 });
 
+const RULES_PART_X_URL =
+  'https://www.sf.gov/reports--august-2024--rent-board-rules-and-regulations-part-x-tenant-petition-arbitration';
+
+const rule10_10 = (id: string, sub: string, quote: string): LegalSource => ({
+  id,
+  title: 'SF Rent Board Rules and Regulations § 10.10 (Decrease in Services)',
+  citation: `S.F. Rent Bd. Rules & Regs. § 10.10${sub}`,
+  url: RULES_PART_X_URL,
+  jurisdiction: 'SF',
+  checkedOn: CHECKED_ON,
+  verifiedBy: 'ai-only',
+  quote,
+});
+
 const sources: LegalSource[] = [
+  rule10_10(
+    'sf-rules-10.10a',
+    '(a)',
+    'A tenant may petition for a reduction of base rent where a landlord, without a corresponding reduction in rent, has (1) substantially decreased housing services, including any service added after commencement of the tenancy and for which additional consideration was paid when it was provided',
+  ),
+  rule10_10(
+    'sf-rules-10.10a-expected',
+    '(a)',
+    '(2) failed to provide housing services reasonably expected under the circumstances, or (3) failed to provide a housing service verifiably promised by the landlord prior to commencement of the tenancy.',
+  ),
+  rule10_10(
+    'sf-rules-10.10b',
+    '(b)',
+    'The petition shall be accompanied by a statement setting forth the nature and value of the service for which the decrease is being sought, and the date the decrease began and ended, if applicable.',
+  ),
+  rule10_10(
+    'sf-rules-10.10c',
+    '(c)',
+    "No rent decrease as requested in the tenant's petition will be allowed prior to one year preceding the filing of the petition except where one or more of the following is found:",
+  ),
+  rule10_10(
+    'sf-rules-10.10d',
+    '(d)(1)',
+    "Actual notice occurs when the tenant or any reliable person or entity informs the landlord, or the landlord's agents, orally or in writing, of a decrease in housing services",
+  ),
   ordinance(
     'sf-admin-37.2g',
     '37.2(g)',
@@ -132,12 +173,13 @@ const decreasedHousingServices: TenantIssue = {
   workflow: 'guided',
   eligibility: [
     'You live in a rent-controlled unit in San Francisco.',
-    'The service was provided or promised when your tenancy began (or was reasonably expected, like heat or water).',
+    'The service was provided or verifiably promised when your tenancy began, was reasonably expected (like heat or water), or was added later and you paid extra for it.',
     'Your landlord substantially reduced or removed the service without reducing your rent.',
   ],
   exceptions: [
     'The petition is not available for most tenants in units built after June 13, 1979, or in affordable housing units such as Section 8.',
-    'Rent reductions are generally limited to the one-year period before the petition is filed, unless the landlord had long-term notice of the problem or there are extraordinary circumstances.',
+    'Rent reductions are limited to the one year before the petition is filed, unless there are extraordinary circumstances or the landlord had long-term notice of the problem.',
+    'A service added after your tenancy began counts only if you paid extra for it.',
     'The Rent Board can order a rent reduction but cannot require the landlord to restore the service.',
   ],
   sources,
@@ -189,15 +231,29 @@ const decreasedHousingServices: TenantIssue = {
     },
     {
       id: 'includedAtStart',
-      label: 'Was the service part of your tenancy when it began?',
+      label: 'How did the service become part of your tenancy?',
+      helpText:
+        'Services count if they came with your tenancy, were promised before you moved in, are reasonably expected (like heat or water), or were added later for extra rent or fees.',
       type: 'select',
       options: [
-        { label: 'Yes, it is in my lease', value: 'in-lease' },
+        { label: 'It is in my lease', value: 'in-lease' },
         {
-          label: 'Yes, it was promised or provided at move-in',
+          label: 'It was provided or promised before I moved in',
           value: 'provided',
         },
-        { label: 'No, it was added later', value: 'no' },
+        {
+          label:
+            'It is reasonably expected (for example heat, water or elevator)',
+          value: 'expected',
+        },
+        {
+          label: 'It was added later and I pay extra for it',
+          value: 'added-paid',
+        },
+        {
+          label: 'It was added later at no extra cost',
+          value: 'no',
+        },
       ],
       allowUnsure: true,
       affectsEligibility: true,
@@ -239,9 +295,9 @@ const decreasedHousingServices: TenantIssue = {
       conditions: [
         { questionId: 'includedAtStart', operator: 'eq', value: 'no' },
       ],
-      outcome: 'uncertain',
+      outcome: 'exception',
       explanation:
-        'Housing services are generally those provided or promised when the tenancy began. Services added later may still count in some cases; a tenant counselor can help.',
+        'Under Rent Board Rule 10.10, a service added after your tenancy began counts only if you paid extra for it. A tenant counselor can help if you think the service was promised earlier.',
     },
     {
       conditions: [
@@ -264,15 +320,21 @@ const decreasedHousingServices: TenantIssue = {
     {
       title: 'Tell your landlord in writing',
       description:
-        'Send the letter below asking your landlord to restore the service or reduce your rent. Keep a copy. Written notice also helps show when your landlord knew about the problem.',
-      sourceIds: ['sf-admin-37.2r-offset', 'sf-decrease-petition-overview'],
+        'Send the letter below asking your landlord to restore the service or reduce your rent, and keep a copy. Notice is not required before you file a petition, but proof that your landlord knew about the problem can matter: rent reductions normally go back only one year before filing, and long-term notice to the landlord is one of the exceptions.',
+      sourceIds: [
+        'sf-admin-37.2r-offset',
+        'sf-rules-10.10c',
+        'sf-rules-10.10d',
+      ],
       when: [{ questionId: 'rentControlled', operator: 'neq', value: 'no' }],
     },
     {
       title: 'File a decrease-in-services petition',
       description:
-        'If the service is not restored, you can file the Rent Board’s Tenant Petition (Form 516A, with Form A listing each lost service). There is no filing fee. The case usually goes to mediation, and then to an arbitration hearing if needed.',
+        'If the service is not restored, you can file the Rent Board’s Tenant Petition (Form 516A, with Form A listing each lost service). Include the nature and value of each service and the date the decrease began (and ended, if it did). There is no filing fee. The case usually goes to mediation, and then to an arbitration hearing if needed.',
       sourceIds: [
+        'sf-rules-10.10a',
+        'sf-rules-10.10b',
         'sf-admin-37.2r-petition',
         'sf-decrease-petition-overview',
         'sf-tenant-petitions-fee',
@@ -286,7 +348,7 @@ const decreasedHousingServices: TenantIssue = {
       title: 'Don’t wait too long',
       description:
         'Rent reductions are generally limited to the one year before you file, unless your landlord had long-term notice of the problem or there are extraordinary circumstances.',
-      sourceIds: ['sf-decrease-petition-one-year'],
+      sourceIds: ['sf-rules-10.10c', 'sf-decrease-petition-one-year'],
       when: [{ questionId: 'rentControlled', operator: 'eq', value: 'yes' }],
     },
     {
