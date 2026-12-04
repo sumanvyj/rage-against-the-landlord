@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   fixtureGuidedIssue,
   fixtureGuidedServicesIssue,
+  fixtureIssues,
   type TenantIssue,
 } from '@ratl/shared';
 import { App } from '../App.tsx';
